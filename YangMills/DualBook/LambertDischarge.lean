@@ -427,6 +427,456 @@ theorem whirl_twoClass_m4 :
     classSign 4 (fun v => ¬ (v.1 % 2 = 1 ∧ v.2.1 % 2 = 1 ∧ v.2.2.1 % 2 = 1
       ∧ v.2.2.2 % 2 = 1)) = 8 := by decide
 
+/-! ## SEAM 2, STONE 3 — the norm-sphere partition of the fourfold sum
+
+THE SPHERE REGROUP (the R244 window's first proof chunk): the fourfold
+phased sum partitions by the four-square norm, the partition licensed by
+`HasSum.tsum_fiberwise` on the absolutely summable family, and the m = 0
+fiber is the origin alone, so the discharge's four-square face is green:
+`thetaFour t ^ 4 = 1 + ∑' n, sphereSlice t (n + 1)`. The sphere-uniform
+value (STONE 2's sign-norm transfer) and the fiber finiteness (each
+coordinate of a norm-`m` vector is boxed by `m`) are banked for the count
+extraction the next chunks ride. The mountain this leaves standing is
+named exactly: JACOBI'S FOUR-SQUARE THEOREM — the per-sphere weight is
+`(-1) ^ m · r₄ m · q ^ m` with `r₄ m` the unsigned count, and `r₄ m` is
+`8` times the divisor coefficient — not in Mathlib; once the divisor
+swap lands, the discharge bodies reduce to that count alone. -/
+
+/-- The four-square norm as a natural number:
+`|v|² = v₁² + v₂² + v₃² + v₄²`, read through `Int.toNat` (the raw sum
+is nonnegative). -/
+def vecNorm (v : ℤ × ℤ × ℤ × ℤ) : ℕ :=
+  (v.1 * v.1 + v.2.1 * v.2.1 + v.2.2.1 * v.2.2.1 + v.2.2.2 * v.2.2.2).toNat
+
+/-- The norm's ℤ-cast is the raw four-square sum. -/
+theorem vecNorm_cast_z (v : ℤ × ℤ × ℤ × ℤ) :
+    ((vecNorm v : ℕ) : ℤ)
+      = v.1 * v.1 + v.2.1 * v.2.1 + v.2.2.1 * v.2.2.1 + v.2.2.2 * v.2.2.2 := by
+  have h1 : 0 ≤ v.1 * v.1 := mul_self_nonneg v.1
+  have h2 : 0 ≤ v.2.1 * v.2.1 := mul_self_nonneg v.2.1
+  have h3 : 0 ≤ v.2.2.1 * v.2.2.1 := mul_self_nonneg v.2.2.1
+  have h4 : 0 ≤ v.2.2.2 * v.2.2.2 := mul_self_nonneg v.2.2.2
+  simp only [vecNorm]
+  exact Int.toNat_of_nonneg (by omega)
+
+/-- A square that vanishes vanishes on its root. -/
+theorem sq_eq_zero {z : ℤ} (h : z * z = 0) : z = 0 := by
+  rcases mul_eq_zero.mp h with h' | h' <;> exact h'
+
+/-- The norm-zero vectors are the origin alone. -/
+theorem vecNorm_eq_zero_iff (v : ℤ × ℤ × ℤ × ℤ) :
+    vecNorm v = 0 ↔ v.1 = 0 ∧ v.2.1 = 0 ∧ v.2.2.1 = 0 ∧ v.2.2.2 = 0 := by
+  constructor
+  · intro h
+    have hz := vecNorm_cast_z v
+    rw [h, Int.natCast_zero] at hz
+    have hn1 : 0 ≤ v.1 * v.1 := mul_self_nonneg v.1
+    have hn2 : 0 ≤ v.2.1 * v.2.1 := mul_self_nonneg v.2.1
+    have hn3 : 0 ≤ v.2.2.1 * v.2.2.1 := mul_self_nonneg v.2.2.1
+    have hn4 : 0 ≤ v.2.2.2 * v.2.2.2 := mul_self_nonneg v.2.2.2
+    have e1 : v.1 * v.1 = 0 := by omega
+    have e2 : v.2.1 * v.2.1 = 0 := by omega
+    have e3 : v.2.2.1 * v.2.2.1 = 0 := by omega
+    have e4 : v.2.2.2 * v.2.2.2 = 0 := by omega
+    exact ⟨sq_eq_zero e1, sq_eq_zero e2, sq_eq_zero e3, sq_eq_zero e4⟩
+  · intro ⟨h1, h2, h3, h4⟩
+    simp only [vecNorm]
+    rw [h1, h2, h3, h4]
+    simp
+
+/-- The norm's ℝ-cast is the gaussian exponent of the fourfold family. -/
+theorem vecNorm_cast_r (v : ℤ × ℤ × ℤ × ℤ) :
+    ((vecNorm v : ℕ) : ℝ)
+      = (v.1 : ℝ) ^ 2 + (v.2.1 : ℝ) ^ 2 + (v.2.2.1 : ℝ) ^ 2 + (v.2.2.2 : ℝ) ^ 2 := by
+  rw [← Int.cast_natCast, vecNorm_cast_z]
+  push_cast
+  ring
+
+/-- A nonnegative coordinate bounded by `m` in square is bounded by `m`:
+the sphere-finiteness input, nonnegative half. -/
+theorem sq_le_bound_nonneg {z : ℤ} {m : ℕ} (h0 : 0 ≤ z)
+    (h : z * z ≤ ((m : ℕ) : ℤ)) : z ≤ ((m : ℕ) : ℤ) := by
+  have hm : (0 : ℤ) ≤ ((m : ℕ) : ℤ) := Nat.cast_nonneg m
+  by_cases h1 : 1 ≤ z
+  · have h2 : z * 1 ≤ z * z := mul_le_mul_of_nonneg_left h1 h0
+    omega
+  · have h2 : z * z ≤ 1 * z := mul_le_mul_of_nonneg_right (by omega) h0
+    omega
+
+/-- A coordinate bounded by `m` in square lies in the box `[-m, m]`. -/
+theorem sq_le_bound {z : ℤ} {m : ℕ} (h : z * z ≤ ((m : ℕ) : ℤ)) :
+    (-(m : ℤ)) ≤ z ∧ z ≤ ((m : ℕ) : ℤ) := by
+  have hm : (0 : ℤ) ≤ ((m : ℕ) : ℤ) := Nat.cast_nonneg m
+  by_cases h0 : 0 ≤ z
+  · exact ⟨by omega, sq_le_bound_nonneg h0 h⟩
+  · have h0' : 0 ≤ -z := by omega
+    have h' : (-z) * (-z) ≤ ((m : ℕ) : ℤ) := by rwa [neg_mul_neg]
+    have hz := sq_le_bound_nonneg h0' h'
+    constructor <;> omega
+
+/-- Every norm-`m` fiber is finite: the coordinates are boxed by `m`. -/
+theorem sphere_finite (m : ℕ) :
+    (vecNorm ⁻¹' {m} : Set (ℤ × ℤ × ℤ × ℤ)).Finite := by
+  have hbox : (Set.Icc (-(m : ℤ)) ((m : ℤ))).Finite := Set.finite_Icc _ _
+  have h1 : (Set.Icc (-(m : ℤ)) ((m : ℤ)) ×ˢ Set.Icc (-(m : ℤ)) ((m : ℤ))).Finite :=
+    hbox.prod hbox
+  have h2 : (Set.Icc (-(m : ℤ)) ((m : ℤ)) ×ˢ
+      (Set.Icc (-(m : ℤ)) ((m : ℤ)) ×ˢ Set.Icc (-(m : ℤ)) ((m : ℤ)))).Finite :=
+    hbox.prod h1
+  have h3 : (Set.Icc (-(m : ℤ)) ((m : ℤ)) ×ˢ
+      (Set.Icc (-(m : ℤ)) ((m : ℤ)) ×ˢ
+      (Set.Icc (-(m : ℤ)) ((m : ℤ)) ×ˢ Set.Icc (-(m : ℤ)) ((m : ℤ))))).Finite :=
+    hbox.prod h2
+  refine h3.subset ?_
+  intro v hv
+  have hvm : vecNorm v = m := by simpa [Set.mem_singleton_iff] using hv
+  have hz := vecNorm_cast_z v
+  rw [hvm] at hz
+  have hn1 : 0 ≤ v.1 * v.1 := mul_self_nonneg v.1
+  have hn2 : 0 ≤ v.2.1 * v.2.1 := mul_self_nonneg v.2.1
+  have hn3 : 0 ≤ v.2.2.1 * v.2.2.1 := mul_self_nonneg v.2.2.1
+  have hn4 : 0 ≤ v.2.2.2 * v.2.2.2 := mul_self_nonneg v.2.2.2
+  have hb1 : v.1 * v.1 ≤ ((m : ℕ) : ℤ) := by omega
+  have hb2 : v.2.1 * v.2.1 ≤ ((m : ℕ) : ℤ) := by omega
+  have hb3 : v.2.2.1 * v.2.2.1 ≤ ((m : ℕ) : ℤ) := by omega
+  have hb4 : v.2.2.2 * v.2.2.2 ≤ ((m : ℕ) : ℤ) := by omega
+  simp only [Set.mem_prod]
+  exact ⟨Set.mem_Icc.2 (sq_le_bound hb1), Set.mem_Icc.2 (sq_le_bound hb2),
+    Set.mem_Icc.2 (sq_le_bound hb3), Set.mem_Icc.2 (sq_le_bound hb4)⟩
+
+/-- The norm-`m` sphere slice of the fourfold family: the fiber's total
+weight. -/
+noncomputable def sphereSlice (t : ℝ) (m : ℕ) : ℝ :=
+  ∑' v : ↥((vecNorm ⁻¹' {m} : Set (ℤ × ℤ × ℤ × ℤ))),
+    fam4 t (v : ℤ × ℤ × ℤ × ℤ)
+
+/-- SEAM 2, STONE 3b — the sphere-uniform value on the subtype: on the
+norm-`m` fiber every vector carries the single phase `(-1) ^ m · q ^ m`
+(the norm's parity, STONE 2's transfer). -/
+theorem fam4_fiber_eq {t : ℝ} {m : ℕ}
+    (v : ↥((vecNorm ⁻¹' {m} : Set (ℤ × ℤ × ℤ × ℤ)))) (ht : 0 < t) :
+    fam4 t (v : ℤ × ℤ × ℤ × ℤ)
+      = (-1 : ℝ) ^ m * Real.exp (-Real.pi * t) ^ m := by
+  have hvm : vecNorm (v : ℤ × ℤ × ℤ × ℤ) = m :=
+    Set.mem_singleton_iff.mp (Set.mem_preimage.mp v.2)
+  have hz := vecNorm_cast_z (v : ℤ × ℤ × ℤ × ℤ)
+  rw [hvm] at hz
+  have hm : (v : ℤ × ℤ × ℤ × ℤ).1 * (v : ℤ × ℤ × ℤ × ℤ).1
+      + (v : ℤ × ℤ × ℤ × ℤ).2.1 * (v : ℤ × ℤ × ℤ × ℤ).2.1
+      + (v : ℤ × ℤ × ℤ × ℤ).2.2.1 * (v : ℤ × ℤ × ℤ × ℤ).2.2.1
+      + (v : ℤ × ℤ × ℤ × ℤ).2.2.2 * (v : ℤ × ℤ × ℤ × ℤ).2.2.2
+      = ((m : ℕ) : ℤ) := by omega
+  exact fam4_sphere_sign t (v : ℤ × ℤ × ℤ × ℤ) m hm
+
+/-- SEAM 2, STONE 3d — THE SPHERE REGROUP: the fourfold phased sum is
+the sum over its norm fibers, `∑' m, sphereSlice t m = thetaFour t ^ 4`,
+the license `HasSum.tsum_fiberwise` on the summable family. -/
+theorem sphere_slice_hasSum {t : ℝ} (ht : 0 < t) :
+    HasSum (fun m : ℕ => sphereSlice t m) (thetaFour t ^ 4) := by
+  have hF : HasSum (fam4 t) (thetaFour t ^ 4) := by
+    have hs := (fam4_summable ht).hasSum
+    rwa [fam4_tsum ht] at hs
+  exact HasSum.tsum_fiberwise hF vecNorm
+
+/-- The origin's fourfold weight: the m = 0 fiber's single value. -/
+theorem fam4_zero (t : ℝ) : fam4 t 0 = 1 := by
+  have h0 : fam4 t 0 = famZ t 0 * famZ t 0 * famZ t 0 * famZ t 0 := rfl
+  rw [h0, famZ_zero]
+  ring
+
+/-- The m = 0 slice is the constant 1: the norm-zero fiber is the origin
+alone, its weight `fam4 t 0 = 1`. -/
+theorem sphereSlice_zero (t : ℝ) : sphereSlice t 0 = 1 := by
+  unfold sphereSlice
+  rw [tsum_subtype]
+  rw [tsum_congr (f := fun v : ℤ × ℤ × ℤ × ℤ =>
+      (vecNorm ⁻¹' {0}).indicator (fam4 t) v)
+      (g := fun v : ℤ × ℤ × ℤ × ℤ =>
+        if v = ((0, 0, 0, 0) : ℤ × ℤ × ℤ × ℤ) then fam4 t v else 0)
+      (fun v => by
+        classical
+        rw [Set.indicator_apply]
+        by_cases hv : vecNorm v = 0
+        · have hvo : v = ((0, 0, 0, 0) : ℤ × ℤ × ℤ × ℤ) := by
+            obtain ⟨p1, p2, p3, p4⟩ := (vecNorm_eq_zero_iff v).mp hv
+            exact Prod.ext p1 (Prod.ext p2 (Prod.ext p3 p4))
+          rw [if_pos (Set.mem_preimage.mpr (Set.mem_singleton_iff.mpr hv)),
+            if_pos hvo]
+        · rw [if_neg
+              (fun hmem => hv (Set.mem_singleton_iff.mp (Set.mem_preimage.mp hmem))),
+            if_neg (fun hvo => hv (by rw [hvo]; rfl))])]
+  rw [tsum_ite_eq]
+  exact fam4_zero t
+
+/-- SEAM 2, STONE 3e — THE FOUR-SQUARE FACE: the discharge's W2-A left
+side in partition form, `thetaFour t ^ 4 = 1 + ∑' n, sphereSlice t (n+1)`
+— the constant-1 origin fiber plus the positive-norm sphere slices.
+Green; the count extraction and the divisor matching ride on it. -/
+theorem fam4_tsum_eq_one_add_tsum_succSlices {t : ℝ} (ht : 0 < t) :
+    thetaFour t ^ 4 = 1 + ∑' n : ℕ, sphereSlice t (n + 1) := by
+  have h3d : HasSum (fun m : ℕ => sphereSlice t m) (thetaFour t ^ 4) :=
+    sphere_slice_hasSum ht
+  have hsplit := Summable.sum_add_tsum_nat_add 1 h3d.summable
+  have hr : ∑ i ∈ Finset.range 1, sphereSlice t i = sphereSlice t 0 := by simp
+  rw [hr, sphereSlice_zero] at hsplit
+  exact Eq.trans h3d.tsum_eq.symm hsplit.symm
+
+/-! ## SEAM 2, STONE 4a — THE DIVISOR-SWAP MACHINERY (R244, scaffold part 1)
+
+`lamTermL m t` carries an alternating-geometric series in `(-q)` with
+q := exp(-π(m+1)t): its k-th atom is `lamInner t m k`. Part 1 banks the
+atoms, the house q-bounds, the per-m geometric face (each `lamTermL` is the
+HasSum of its atoms), and the atoms' absolute value. Part 2 (next chunk,
+designed in the vault notes): the double-family absolute summability via
+`A m · B k` domination, the m-face through `Summable.tsum_prod'`, and the
+regroup by the product map `p ↦ (p.1+1)·(p.2+1)` into `divisorFiberSum` —
+THE SWAP's two banks. -/
+
+/-- The per-`m` geometric atom of `lamTermL` (the divisor-swap's inner term). -/
+noncomputable def lamInner (t : ℝ) (m k : ℕ) : ℝ :=
+  (-1 : ℝ) ^ (m + 1) * ((m + 1 : ℕ) : ℝ)
+    * (Real.exp (-Real.pi * ((m + 1 : ℕ) : ℝ) * t)
+      * (-Real.exp (-Real.pi * ((m + 1 : ℕ) : ℝ) * t)) ^ k)
+
+/-- The fiber sum over the product map `(p.1+1)·(p.2+1) = N`: the
+divisor-swap's right bank (the divisor face `d·(m/d)`, Jacobi's count's
+home). -/
+noncomputable def divisorFiberSum (t : ℝ) (N : ℕ) : ℝ :=
+  ∑' p : ↥((fun p : ℕ × ℕ => (p.1 + 1) * (p.2 + 1)) ⁻¹' {N} :
+    Set (ℕ × ℕ)), lamInner t (p : ℕ × ℕ).1 (p : ℕ × ℕ).2
+
+/-- The house q-bound, positive part: `0 < exp (-πt)`. -/
+theorem exp_pi_t_pos {t : ℝ} (ht : 0 < t) :
+    0 < Real.exp (-Real.pi * t) :=
+  Real.exp_pos _
+
+/-- The house q-bound, upper part: `exp (-πt) < 1`. -/
+theorem exp_pi_t_lt_one {t : ℝ} (ht : 0 < t) :
+    Real.exp (-Real.pi * t) < 1 :=
+  Real.exp_lt_one_iff.mpr (by nlinarith [Real.pi_pos])
+
+/-- The per-momentum q-bound: `exp (-π(m+1)t) < 1` (the geometric base). -/
+theorem exp_pi_t_m_lt_one {t : ℝ} (ht : 0 < t) (m : ℕ) :
+    Real.exp (-Real.pi * ((m + 1 : ℕ) : ℝ) * t) < 1 := by
+  have h1 : (0 : ℝ) < Real.pi := Real.pi_pos
+  have h2 : (0 : ℝ) < ((m + 1 : ℕ) : ℝ) := Nat.cast_pos.mpr (Nat.succ_pos m)
+  have h3 : (0 : ℝ) < Real.pi * ((m + 1 : ℕ) : ℝ) := mul_pos h1 h2
+  have h4 : (0 : ℝ) < Real.pi * ((m + 1 : ℕ) : ℝ) * t := mul_pos h3 ht
+  exact Real.exp_lt_one_iff.mpr (by linarith)
+
+/-- The exp-pow identity: the momentum exponential is the base q to the
+`m+1` (the divisor-swap's tower bridge). -/
+theorem exp_pi_t_m_pow {t : ℝ} (m : ℕ) :
+    Real.exp (-Real.pi * ((m + 1 : ℕ) : ℝ) * t)
+      = Real.exp (-Real.pi * t) ^ (m + 1) := by
+  rw [← Real.exp_natCast_mul]
+  congr 1; ring
+
+/-- SEAM 2, STONE 4a — THE PER-M GEOMETRIC FACE: each `lamTermL` is the
+alternating-geometric HasSum of its `lamInner` atoms, the swap's left atom
+bank (the alternating-geometric tool on the base `-q`). -/
+theorem lamInner_hasSum {t : ℝ} (ht : 0 < t) (m : ℕ) :
+    HasSum (fun k => lamInner t m k) (lamTermL m t) := by
+  have hqm : 0 < Real.exp (-Real.pi * ((m + 1 : ℕ) : ℝ) * t) := Real.exp_pos _
+  have hq1 : Real.exp (-Real.pi * ((m + 1 : ℕ) : ℝ) * t) < 1 :=
+    exp_pi_t_m_lt_one ht m
+  have hn : ‖(-Real.exp (-Real.pi * ((m + 1 : ℕ) : ℝ) * t))‖ < 1 := by
+    rw [Real.norm_eq_abs, abs_neg, abs_of_pos hqm]; exact hq1
+  have h1 : HasSum (fun k => (-Real.exp (-Real.pi * ((m + 1 : ℕ) : ℝ) * t)) ^ k)
+      (1 - (-Real.exp (-Real.pi * ((m + 1 : ℕ) : ℝ) * t)))⁻¹ :=
+    hasSum_geometric_of_norm_lt_one hn
+  have h2 := (h1.mul_left (Real.exp (-Real.pi * ((m + 1 : ℕ) : ℝ) * t))).mul_left
+    ((-1 : ℝ) ^ (m + 1) * ((m + 1 : ℕ) : ℝ))
+  rw [sub_neg_eq_add] at h2
+  have hv : lamTermL m t
+      = (-1 : ℝ) ^ (m + 1) * ((m + 1 : ℕ) : ℝ)
+        * (Real.exp (-Real.pi * ((m + 1 : ℕ) : ℝ) * t)
+          * (1 + Real.exp (-Real.pi * ((m + 1 : ℕ) : ℝ) * t))⁻¹) := by
+    unfold lamTermL
+    rw [div_eq_mul_inv]
+    ring
+  rw [hv]
+  exact h2
+
+/-- SEAM 2, STONE 4a — THE ATOM'S ABSOLUTE VALUE: the atom's magnitude is
+`(m+1)·q^(k+1)`, the domination lemma's exact form (part 2's `A m · B k`
+factorization rides on it). -/
+theorem lamInner_abs {t : ℝ} {m : ℕ}
+    (hqm : 0 < Real.exp (-Real.pi * ((m + 1 : ℕ) : ℝ) * t)) (k : ℕ) :
+    |lamInner t m k|
+      = ((m + 1 : ℕ) : ℝ)
+        * (Real.exp (-Real.pi * ((m + 1 : ℕ) : ℝ) * t)) ^ (k + 1) := by
+  unfold lamInner
+  have h1 : |(-1 : ℝ) ^ (m + 1)| = 1 := by
+    rw [abs_pow]; norm_num
+  have h2 : |(-Real.exp (-Real.pi * ((m + 1 : ℕ) : ℝ) * t)) ^ k|
+      = (Real.exp (-Real.pi * ((m + 1 : ℕ) : ℝ) * t)) ^ k := by
+    rw [abs_pow, abs_neg, abs_of_pos hqm]
+  rw [abs_mul, abs_mul, abs_mul, h1, h2, abs_of_pos hqm,
+    abs_of_nonneg (Nat.cast_nonneg _)]
+  rw [pow_succ]
+  ring
+
+/-! ## SEAM 2, STONE 4a — THE DIVISOR-SWAP MACHINERY, PART 2 (R244, landed)
+
+The swap's right bank and the license chain: the per-m and A-family
+summabilities, the atom's domination by the factorized magnitude
+`A m · B k`, the double-family absolute summability, the m-face (each
+`lamTermL` row flattened to one series), and THE SWAP itself — the product
+map's fiber regroup, `HasSum lamTermL (∑' N, divisorFiberSum t N)`, the
+W2-A discharge's divisor face. The divisor extraction and Jacobi's count
+remain the NAMED mountains (W2-A, sorry by design). -/
+
+/-- The general tower bridge: `exp (-π·n·t) = exp (-πt) ^ n` for every
+natural `n` (the divisor arithmetic's floor). -/
+theorem exp_pi_t_n_pow {t : ℝ} (n : ℕ) :
+    Real.exp (-Real.pi * ((n : ℕ) : ℝ) * t)
+      = Real.exp (-Real.pi * t) ^ n := by
+  rw [← Real.exp_natCast_mul]
+  congr 1; ring
+
+/-- The A-family: `(m+1)·exp (-π(m+1)t)` is summable — the geometric
+domination under the polynomial weight (the swap's comparison family). -/
+theorem aFamily_summable {t : ℝ} (ht : 0 < t) :
+    Summable fun m : ℕ => ((m + 1 : ℕ) : ℝ)
+      * Real.exp (-Real.pi * ((m + 1 : ℕ) : ℝ) * t) := by
+  have hQpos : 0 < Real.exp (-Real.pi * t) := exp_pi_t_pos ht
+  have hg0 := summable_pow_mul_geometric_of_norm_lt_one 1
+    (by rw [Real.norm_eq_abs, abs_of_pos hQpos]; exact exp_pi_t_lt_one ht)
+  have hg1 : Summable fun n : ℕ => ((n : ℕ) : ℝ) * Real.exp (-Real.pi * t) ^ n :=
+    hg0.congr (fun n => by rw [pow_one])
+  have hg2 : Summable fun n : ℕ => ((n : ℕ) : ℝ)
+      * Real.exp (-Real.pi * ((n : ℕ) : ℝ) * t) :=
+    hg1.congr (fun n => by rw [exp_pi_t_n_pow])
+  exact (summable_nat_add_iff 1).mpr hg2
+
+/-- SEAM 2, STONE 4a — the per-m installment: each momentum's atom row is
+summable (its magnitude is a constant times the geometric base). -/
+theorem lamInner_summable_k {t : ℝ} (ht : 0 < t) (m : ℕ) :
+    Summable (fun k => lamInner t m k) := by
+  have hqm : 0 < Real.exp (-Real.pi * ((m + 1 : ℕ) : ℝ) * t) := Real.exp_pos _
+  have hq1 : Real.exp (-Real.pi * ((m + 1 : ℕ) : ℝ) * t) < 1 :=
+    exp_pi_t_m_lt_one ht m
+  have hgeom : Summable fun k => ((m + 1 : ℕ) : ℝ)
+      * (Real.exp (-Real.pi * ((m + 1 : ℕ) : ℝ) * t)) ^ k := by
+    have h0 := summable_geometric_of_lt_one (le_of_lt hqm) hq1
+    exact h0.mul_left _
+  refine (Summable.of_nonneg_of_le ?_ ?_ hgeom).of_norm
+  · intro k; exact abs_nonneg _
+  · intro k
+    rw [Real.norm_eq_abs, lamInner_abs hqm]
+    exact mul_le_mul_of_nonneg_left
+      (pow_le_pow_of_le_one (le_of_lt hqm) (le_of_lt hq1) (Nat.le_succ k))
+      (Nat.cast_nonneg _)
+
+/-- SEAM 2, STONE 4a — the term's magnitude: `|lamTermL m t| ≤ (m+1)·q`
+(the A-family's comparison, `q/(1+q) ≤ q` by `div_le_self`). -/
+theorem lamTermL_abs_le {t : ℝ} (ht : 0 < t) (m : ℕ) :
+    |lamTermL m t| ≤ ((m + 1 : ℕ) : ℝ)
+      * Real.exp (-Real.pi * ((m + 1 : ℕ) : ℝ) * t) := by
+  have hqm : 0 < Real.exp (-Real.pi * ((m + 1 : ℕ) : ℝ) * t) := Real.exp_pos _
+  have h1 : |(-1 : ℝ) ^ (m + 1)| = 1 := by
+    rw [abs_pow]; norm_num
+  unfold lamTermL
+  rw [abs_div, abs_mul, abs_mul, h1, abs_of_nonneg (Nat.cast_nonneg _),
+    one_mul, abs_of_pos hqm, abs_of_pos (by linarith)]
+  exact div_le_self (mul_nonneg (Nat.cast_nonneg _) (le_of_lt hqm)) (by linarith)
+
+/-- SEAM 2, STONE 4a — `lamTermL`'s family is summable (the A-family
+dominates the magnitudes row by row). -/
+theorem lamTermL_summable {t : ℝ} (ht : 0 < t) :
+    Summable (fun m : ℕ => lamTermL m t) := by
+  refine (Summable.of_nonneg_of_le ?_ ?_ (aFamily_summable ht)).of_norm
+  · intro m; exact abs_nonneg _
+  · intro m
+    rw [Real.norm_eq_abs]
+    exact lamTermL_abs_le ht m
+
+/-- SEAM 2, STONE 4a — THE ATOM'S DOMINATION: the pair atom's magnitude
+factors as `A m · B k` — `|lamInner| ≤ (m+1)·Q^(m+1)·Q^k`, the exponent
+comparison `(m+1)+k ≤ (m+1)(k+1)` paying the cross-term. -/
+theorem lamInner_abs_le {t : ℝ} (ht : 0 < t) (p : ℕ × ℕ) :
+    |lamInner t p.1 p.2|
+      ≤ ((p.1 + 1 : ℕ) : ℝ) * Real.exp (-Real.pi * t) ^ (p.1 + 1)
+        * Real.exp (-Real.pi * t) ^ p.2 := by
+  have hqm : 0 < Real.exp (-Real.pi * ((p.1 + 1 : ℕ) : ℝ) * t) :=
+    Real.exp_pos _
+  have hQpos : 0 < Real.exp (-Real.pi * t) := exp_pi_t_pos ht
+  have hQ1 : Real.exp (-Real.pi * t) ≤ 1 := le_of_lt (exp_pi_t_lt_one ht)
+  have hexp : (p.1 + 1) + p.2 ≤ (p.1 + 1) * (p.2 + 1) := by
+    have e1 : (p.1 + 1) * (p.2 + 1) = (p.1 * p.2 + p.1) + (p.2 + 1) := by
+      rw [Nat.succ_mul, Nat.mul_succ]
+    omega
+  rw [lamInner_abs hqm p.2, exp_pi_t_m_pow, ← pow_mul]
+  calc ((p.1 + 1 : ℕ) : ℝ) * Real.exp (-Real.pi * t) ^ ((p.1 + 1) * (p.2 + 1))
+      ≤ ((p.1 + 1 : ℕ) : ℝ)
+        * Real.exp (-Real.pi * t) ^ ((p.1 + 1) + p.2) :=
+        mul_le_mul_of_nonneg_left
+          (pow_le_pow_of_le_one (le_of_lt hQpos) hQ1 hexp)
+          (Nat.cast_nonneg _)
+    _ = ((p.1 + 1 : ℕ) : ℝ) * Real.exp (-Real.pi * t) ^ (p.1 + 1)
+        * Real.exp (-Real.pi * t) ^ p.2 := by
+        rw [pow_add]; ring
+
+/-- SEAM 2, STONE 4a — the double family is absolutely summable (the
+factorized domination, `Summable.mul_norm` + `of_nonneg_of_le` + `of_norm`). -/
+theorem lamInner_pair_summable {t : ℝ} (ht : 0 < t) :
+    Summable (fun p : ℕ × ℕ => lamInner t p.1 p.2) := by
+  have hQpos : 0 < Real.exp (-Real.pi * t) := exp_pi_t_pos ht
+  have hQle : (0:ℝ) ≤ Real.exp (-Real.pi * t) := le_of_lt hQpos
+  have hA' : Summable fun m : ℕ => ((m + 1 : ℕ) : ℝ)
+      * Real.exp (-Real.pi * t) ^ (m + 1) :=
+    (aFamily_summable ht).congr (fun m => by rw [exp_pi_t_m_pow])
+  have hfA : Summable fun m : ℕ => ‖((m + 1 : ℕ) : ℝ)
+      * Real.exp (-Real.pi * t) ^ (m + 1)‖ :=
+    hA'.congr (fun m => by
+      rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (Nat.cast_nonneg _)
+        (pow_nonneg hQle _))])
+  have hB : Summable fun k : ℕ => Real.exp (-Real.pi * t) ^ k :=
+    summable_geometric_of_lt_one hQle (exp_pi_t_lt_one ht)
+  have hfB : Summable fun k : ℕ => ‖Real.exp (-Real.pi * t) ^ k‖ :=
+    hB.congr (fun k => by
+      rw [Real.norm_eq_abs, abs_of_nonneg (pow_nonneg hQle _)])
+  have hprod := Summable.mul_norm (f := fun m : ℕ => ((m + 1 : ℕ) : ℝ)
+      * Real.exp (-Real.pi * t) ^ (m + 1)) (g := fun k : ℕ =>
+      Real.exp (-Real.pi * t) ^ k) hfA hfB
+  refine (Summable.of_nonneg_of_le ?_ ?_ hprod).of_norm
+  · intro p; exact norm_nonneg _
+  · intro p
+    rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (mul_nonneg
+        (mul_nonneg (Nat.cast_nonneg _) (pow_nonneg hQle _))
+        (pow_nonneg hQle _))]
+    exact lamInner_abs_le ht p
+
+/-- SEAM 2, STONE 4a — THE M-FACE: the `lamTermL` series IS the flattened
+double family (each row's geometric HasSum, then `Summable.tsum_prod'`). -/
+theorem lamTermL_tsum_eq_tsum_lamInner {t : ℝ} (ht : 0 < t) :
+    ∑' m : ℕ, lamTermL m t = ∑' p : ℕ × ℕ, lamInner t p.1 p.2 := by
+  have h3 := Summable.tsum_prod' (lamInner_pair_summable ht)
+    (fun m => lamInner_summable_k ht m)
+  rw [h3]
+  exact tsum_congr (fun m => (lamInner_hasSum ht m).tsum_eq.symm)
+
+/-- SEAM 2, STONE 4a — THE SWAP: the `lamTermL` family's HasSum is the
+product map's fiber book — `HasSum lamTermL (∑' N, divisorFiberSum t N)`,
+the analytic-to-arithmetic exchange's left-to-right bank, the license
+`HasSum.tsum_fiberwise` on the summable double family. -/
+theorem lamTermL_hasSum_divisorFiberSum {t : ℝ} (ht : 0 < t) :
+    HasSum (fun m : ℕ => lamTermL m t) (∑' N : ℕ, divisorFiberSum t N) := by
+  have h1 : HasSum (fun m : ℕ => lamTermL m t)
+      (∑' p : ℕ × ℕ, lamInner t p.1 p.2) := by
+    have hs := (lamTermL_summable ht).hasSum
+    rwa [lamTermL_tsum_eq_tsum_lamInner ht] at hs
+  have hP : HasSum (fun p : ℕ × ℕ => lamInner t p.1 p.2)
+      (∑' p : ℕ × ℕ, lamInner t p.1 p.2) :=
+    (lamInner_pair_summable ht).hasSum
+  have h2 := HasSum.tsum_fiberwise hP
+    (fun p : ℕ × ℕ => (p.1 + 1) * (p.2 + 1))
+  have h2' : HasSum (fun N : ℕ => divisorFiberSum t N)
+      (∑' p : ℕ × ℕ, lamInner t p.1 p.2) := h2
+  rw [h2'.tsum_eq]
+  exact h1
+
 /-! ## The discharge targets (SEAM 3 and SEAM 4, bodies owed by SEAM 2) -/
 
 /-- SEAM 3's target, W2-A as a theorem (DRAFT: body owed by the window's
@@ -443,5 +893,3 @@ theorem diffLambert {t : ℝ} (ht : 0 < t) :
   sorry
 
 end YangMills.DualBook
-
-
