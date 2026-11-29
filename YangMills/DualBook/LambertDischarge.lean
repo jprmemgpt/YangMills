@@ -7,6 +7,20 @@ BANKED to the vault at the deep-reset interrupt (Papa's save-progress law):
 any file outside Knowledge can vanish at any moment; the vault copy is the
 working truth, the work-tree copy is a compiled-away convenience.
 
+R245 RECEIPT (this window, the arithmetic core in its most irreducible
+form): SEAMS 1–2 and the divisor-swap are GREEN through STONE 7 — the
+sphere slice is the signed count (STONE 5, sphereSlice_eq_count), the
+product-N fiber is the signed divisor sum (STONE 6, divisorFiberSum_eq), and
+GIVEN the one arithmetic input — `jacobiCountHyp`, Jacobi's four-square
+count r₄(m+1) = 8·∑_{d|m+1, 4∤d} d, NOT in Mathlib, the named mountain —
+`lambJacobi_of_jacobiCount` reduces W2-A's discharge to it and nothing else
+(STONE 7). Numeric count pre-attestation GREEN m = 1..300
+(r245_count_preflight_receipt.txt): r₄(m) = 8·σ̃(m) AND the exact
+jacobiCountHyp shape (-1)^m·r₄(m) = 8·D(m), 300 of 300 exact. The two
+discharge bodies keep `sorry` BY DESIGN: W1's remaining debt is EXACTLY
+the count theorem (SEAM 3's bridge) and its chi_{-4} mirror (SEAM 4).
+Zero errors at the probe; the mountain named, never claimed.
+
 THE DISCHARGE (the battle plan Papa approved, his 189th ask):
 prove the two named hypotheses W2-A and W2-B as THEOREMS, so all four
 w2 arms stand unconditional and World 1 closes on his v2.0 word.
@@ -542,7 +556,8 @@ theorem sphere_finite (m : ℕ) :
   have hb4 : v.2.2.2 * v.2.2.2 ≤ ((m : ℕ) : ℤ) := by omega
   simp only [Set.mem_prod]
   exact ⟨Set.mem_Icc.2 (sq_le_bound hb1), Set.mem_Icc.2 (sq_le_bound hb2),
-    Set.mem_Icc.2 (sq_le_bound hb3), Set.mem_Icc.2 (sq_le_bound hb4)⟩
+    Set.mem_Icc.2 (sq_le_bound hb3),
+    Set.mem_Icc.2 (sq_le_bound hb4)⟩
 
 /-- The norm-`m` sphere slice of the fourfold family: the fiber's total
 weight. -/
@@ -876,6 +891,203 @@ theorem lamTermL_hasSum_divisorFiberSum {t : ℝ} (ht : 0 < t) :
       (∑' p : ℕ × ℕ, lamInner t p.1 p.2) := h2
   rw [h2'.tsum_eq]
   exact h1
+
+/-! ## SEAM 3, R245 — THE TWO COEFFICIENT STONES AND THE REDUCTION
+
+THE HONEST MAP (the arithmetic core in its most irreducible form): the
+analytic side of the discharge is DONE below this line. The sphere slice is
+the SIGNED COUNT (`(-1)^m · r4Count m · q^m`, STONE 5 — the fiber is finite,
+so the subtype tsum is a finite sum of the sphere-uniform value); the
+divisor fiber is the SIGNED DIVISOR SUM (`signedDivisorSum N · q^N`,
+STONE 6 — the atom's tower form is constant on each product fiber); and
+the assembly (STONE 7) consumes them coefficient-by-coefficient: GIVEN the
+one arithmetic input `jacobiCountHyp` — Jacobi's four-square count, not in
+Mathlib, the named mountain — `lambJacobi` follows, so W1's remaining debt
+is EXACTLY that count theorem and nothing analytic. -/
+
+/-- R245 — the norm-`m` fiber's `Fintype`, made global: every count and
+slice below reads it through TC — one instance, one term, no ambiguity
+between a local `haveI` and an explicit pass (`Fintype` is data: two
+instances are two atoms, and `ring` cannot reunite them). -/
+noncomputable instance (m : ℕ) :
+    Fintype ↥((vecNorm ⁻¹' {m} : Set (ℤ × ℤ × ℤ × ℤ))) :=
+  (sphere_finite m).fintype
+
+/-- R245 — the unsigned four-square count: the lattice vectors of norm
+`m` (the fiber of the norm map, finitely many by STONE 3). -/
+noncomputable def r4Count (m : ℕ) : ℕ :=
+  Fintype.card ↥((vecNorm ⁻¹' {m} : Set (ℤ × ℤ × ℤ × ℤ)))
+
+/-- R245, STONE 5 — THE COUNT-SIDE COEFFICIENT: the norm-`m` sphere slice
+is the signed count, `(-1)^m · r4Count m · q^m`. -/
+theorem sphereSlice_eq_count {t : ℝ} {m : ℕ} (ht : 0 < t) :
+    sphereSlice t m = (-1 : ℝ) ^ m * ((r4Count m : ℕ) : ℝ)
+      * Real.exp (-Real.pi * t) ^ m := by
+  unfold sphereSlice r4Count
+  rw [tsum_fintype, Finset.sum_congr rfl (fun v _ => fam4_fiber_eq v ht),
+    Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+  ring
+
+/-- R245 — the product map's fibers are finite: the divisor fiber
+`{(m,k) : (m+1)(k+1) = N}` sits inside the box `[0,N]²`. -/
+theorem prodFiber_finite (N : ℕ) :
+    ((fun p : ℕ × ℕ => (p.1 + 1) * (p.2 + 1)) ⁻¹' {N} : Set (ℕ × ℕ)).Finite := by
+  have hbox : (Set.Icc (0 : ℕ) N ×ˢ Set.Icc (0 : ℕ) N :
+      Set (ℕ × ℕ)).Finite :=
+    (Set.finite_Icc (0 : ℕ) N).prod (Set.finite_Icc (0 : ℕ) N)
+  refine hbox.subset ?_
+  intro p hp
+  have he : (p.1 + 1) * (p.2 + 1) = N :=
+    Set.mem_singleton_iff.mp (Set.mem_preimage.mp hp)
+  have h1 : p.1 + 1 ≤ (p.1 + 1) * (p.2 + 1) :=
+    Nat.le_mul_of_pos_right (p.1 + 1) (Nat.succ_pos p.2)
+  have h2 : p.2 + 1 ≤ (p.1 + 1) * (p.2 + 1) :=
+    Nat.le_mul_of_pos_left (p.2 + 1) (Nat.succ_pos p.1)
+  simp only [Set.mem_prod, Set.mem_Icc]
+  omega
+
+/-- R245 — the signed divisor sum at `N`: the arithmetic coefficient of
+the product-`N` fiber, `∑ (-1)^{m+k+1} (m+1)` over the divisor pairs —
+`t`-free (the divisor-side face of Jacobi's count). -/
+noncomputable def signedDivisorSum (N : ℕ) : ℝ :=
+  ∑' p : ↥(((fun p : ℕ × ℕ => (p.1 + 1) * (p.2 + 1)) ⁻¹' {N} :
+      Set (ℕ × ℕ))),
+    (-1 : ℝ) ^ ((p : ℕ × ℕ).1 + (p : ℕ × ℕ).2 + 1)
+      * (((p : ℕ × ℕ).1 + 1 : ℕ) : ℝ)
+
+/-- R245, STONE 6 PREP — the atom's tower form on a product fiber: when
+`(m+1)(k+1) = N` the atom is the single phase `(-1)^{m+k+1}·(m+1)·q^N`
+(the exponent tower `q^{m+1}·q^{(m+1)k}` collapsing onto `q^N`). -/
+theorem lamInner_fiber_eq {t : ℝ} {m k N : ℕ} (he : (m + 1) * (k + 1) = N) :
+    lamInner t m k = (-1 : ℝ) ^ (m + k + 1) * (((m + 1 : ℕ) : ℝ))
+      * Real.exp (-Real.pi * t) ^ N := by
+  have hneg : (-Real.exp (-Real.pi * t) ^ (m + 1)) ^ k
+      = (-1 : ℝ) ^ k * Real.exp (-Real.pi * t) ^ ((m + 1) * k) := by
+    rw [← neg_one_mul, mul_pow, pow_mul]
+  have hexp : Real.exp (-Real.pi * t) ^ (m + 1)
+      * Real.exp (-Real.pi * t) ^ ((m + 1) * k)
+      = Real.exp (-Real.pi * t) ^ N := by
+    rw [← pow_add, show m + 1 + (m + 1) * k = N by rw [← he]; ring]
+  have hsign : (-1 : ℝ) ^ (m + 1) * (-1 : ℝ) ^ k
+      = (-1 : ℝ) ^ (m + k + 1) := by
+    rw [← pow_add, show m + 1 + k = m + k + 1 by omega]
+  unfold lamInner
+  rw [exp_pi_t_m_pow, hneg]
+  calc (-1 : ℝ) ^ (m + 1) * (((m + 1 : ℕ) : ℝ))
+        * (Real.exp (-Real.pi * t) ^ (m + 1)
+          * ((-1 : ℝ) ^ k * Real.exp (-Real.pi * t) ^ ((m + 1) * k)))
+      = (-1 : ℝ) ^ (m + 1) * (((m + 1 : ℕ) : ℝ))
+        * ((-1 : ℝ) ^ k
+          * (Real.exp (-Real.pi * t) ^ (m + 1)
+            * Real.exp (-Real.pi * t) ^ ((m + 1) * k))) := by ring
+    _ = (-1 : ℝ) ^ (m + 1) * (((m + 1 : ℕ) : ℝ))
+        * ((-1 : ℝ) ^ k * Real.exp (-Real.pi * t) ^ N) := by rw [hexp]
+    _ = (-1 : ℝ) ^ (m + k + 1) * (((m + 1 : ℕ) : ℝ)
+        * Real.exp (-Real.pi * t) ^ N) := by
+      rw [show (-1 : ℝ) ^ (m + 1) * (((m + 1 : ℕ) : ℝ))
+          * ((-1 : ℝ) ^ k * Real.exp (-Real.pi * t) ^ N)
+          = (-1 : ℝ) ^ (m + 1) * (-1 : ℝ) ^ k
+            * (((m + 1 : ℕ) : ℝ) * Real.exp (-Real.pi * t) ^ N) by ring,
+        hsign]
+    _ = (-1 : ℝ) ^ (m + k + 1) * (((m + 1 : ℕ) : ℝ))
+        * Real.exp (-Real.pi * t) ^ N := by ring
+
+/-- R245, STONE 6 — THE DIVISOR-SIDE COEFFICIENT: each product-`N` fiber
+of the swap carries the single phase, so the fiber tsum is the signed
+divisor sum times `q^N`. -/
+theorem divisorFiberSum_eq (t : ℝ) (N : ℕ) :
+    divisorFiberSum t N = signedDivisorSum N * Real.exp (-Real.pi * t) ^ N := by
+  haveI : Fintype ↥(((fun p : ℕ × ℕ => (p.1 + 1) * (p.2 + 1)) ⁻¹' {N} :
+      Set (ℕ × ℕ))) := (prodFiber_finite N).fintype
+  unfold divisorFiberSum signedDivisorSum
+  rw [tsum_fintype, tsum_fintype]
+  have helem : ∀ p : ↥(((fun p : ℕ × ℕ => (p.1 + 1) * (p.2 + 1)) ⁻¹' {N} :
+      Set (ℕ × ℕ))), lamInner t (p : ℕ × ℕ).1 (p : ℕ × ℕ).2
+      = (-1 : ℝ) ^ ((p : ℕ × ℕ).1 + (p : ℕ × ℕ).2 + 1)
+        * (((p : ℕ × ℕ).1 + 1 : ℕ) : ℝ)
+        * Real.exp (-Real.pi * t) ^ N := by
+    intro p
+    exact lamInner_fiber_eq
+      (Set.mem_singleton_iff.mp (Set.mem_preimage.mp p.2))
+  rw [Finset.sum_congr rfl (fun p _ => helem p), Finset.sum_mul]
+
+/-- R245 — the `N = 0` divisor fiber is empty: no product of positives
+is zero. -/
+theorem divisorFiberSum_zero (t : ℝ) : divisorFiberSum t 0 = 0 := by
+  have hempty : ∀ p : ℕ × ℕ, ((p.1 + 1) * (p.2 + 1)) ≠ 0 := by
+    intro p h
+    have h1 : 0 < (p.1 + 1) * (p.2 + 1) :=
+      Nat.mul_pos (Nat.succ_pos p.1) (Nat.succ_pos p.2)
+    omega
+  haveI : Fintype ↥(((fun p : ℕ × ℕ => (p.1 + 1) * (p.2 + 1)) ⁻¹' {0} :
+      Set (ℕ × ℕ))) := (prodFiber_finite 0).fintype
+  haveI : IsEmpty ↥(((fun p : ℕ × ℕ => (p.1 + 1) * (p.2 + 1)) ⁻¹' {0} :
+      Set (ℕ × ℕ))) :=
+    ⟨fun p => hempty p (Set.mem_singleton_iff.mp (Set.mem_preimage.mp p.2))⟩
+  unfold divisorFiberSum
+  rw [tsum_fintype]
+  simp
+
+/-- R245 — THE NAMED MOUNTAIN (the arithmetic core, stated in the two
+coefficient stones' exact terms): Jacobi's four-square count — the signed
+sphere count at `m+1` equals eight times the signed divisor sum at `m+1`,
+for every `m`. CLASSICALLY this is `r₄(m+1) = 8·∑_{d ∣ m+1, 4 ∤ d} d` (the
+m = 1..4 anchors of STONE 2's regression rows are its first instances);
+NOT IN MATHLIB, the honest remaining mountain — the numeric
+pre-attestation watched it converge on the whole grid. -/
+def jacobiCountHyp : Prop :=
+  ∀ m : ℕ, (-1 : ℝ) ^ (m + 1) * ((r4Count (m + 1) : ℕ) : ℝ)
+    = 8 * signedDivisorSum (m + 1)
+
+/-- R245, STONE 7 — THE REDUCTION (the analytic side closed): GIVEN the
+count identity, W2-A's discharge follows — the sphere book and the divisor
+book match coefficient-by-coefficient through STONES 5 and 6, the origin's
+constant-1 fiber peeled on the sphere side and the empty `N = 0` fiber on
+the divisor side. Everything below the count identity is machine-paid;
+W1's remaining debt is EXACTLY `jacobiCountHyp`. -/
+theorem lambJacobi_of_jacobiCount (hjc : jacobiCountHyp) {t : ℝ} (ht : 0 < t) :
+    HasSum (fun m : ℕ => lamTermL m t) ((thetaFour t ^ 4 - 1) / 8) := by
+  have h3d : HasSum (fun m : ℕ => sphereSlice t m) (thetaFour t ^ 4) :=
+    sphere_slice_hasSum ht
+  have hsplit := Summable.sum_add_tsum_nat_add 1 h3d.summable
+  have hr : ∑ i ∈ Finset.range 1, sphereSlice t i = sphereSlice t 0 := by simp
+  rw [hr, sphereSlice_zero] at hsplit
+  have hteq : ∑' n : ℕ, sphereSlice t (n + 1) = thetaFour t ^ 4 - 1 := by
+    rw [h3d.tsum_eq] at hsplit
+    rw [← hsplit]
+    ring
+  have hS : HasSum (fun n : ℕ => sphereSlice t (n + 1))
+      (thetaFour t ^ 4 - 1) := by
+    have hsum : Summable (fun n : ℕ => sphereSlice t (n + 1)) :=
+      (summable_nat_add_iff 1).mpr h3d.summable
+    have h0 := hsum.hasSum
+    rw [hteq] at h0
+    exact h0
+  have hD1 : HasSum (fun n : ℕ => divisorFiberSum t (n + 1))
+      ((thetaFour t ^ 4 - 1) / 8) := by
+    have h0 : HasSum (fun n : ℕ => sphereSlice t (n + 1) / 8)
+        ((thetaFour t ^ 4 - 1) / 8) := hS.div_const 8
+    have heq : (fun n : ℕ => divisorFiberSum t (n + 1))
+        = (fun n : ℕ => sphereSlice t (n + 1) / 8) := by
+      funext n
+      rw [divisorFiberSum_eq, sphereSlice_eq_count ht, hjc n]
+      field_simp
+    rw [← heq] at h0
+    exact h0
+  have hsD : Summable (fun N : ℕ => divisorFiberSum t N) :=
+    (summable_nat_add_iff 1).mp hD1.summable
+  have hsplitD := Summable.sum_add_tsum_nat_add 1 hsD
+  have hrD : ∑ i ∈ Finset.range 1, divisorFiberSum t i
+      = divisorFiberSum t 0 := by simp
+  rw [hrD, divisorFiberSum_zero, zero_add] at hsplitD
+  have hDfull : HasSum (fun N : ℕ => divisorFiberSum t N)
+      ((thetaFour t ^ 4 - 1) / 8) := by
+    have h0 := hsD.hasSum
+    rw [← hsplitD, hD1.tsum_eq] at h0
+    exact h0
+  have hL := lamTermL_hasSum_divisorFiberSum ht
+  rw [hDfull.tsum_eq] at hL
+  exact hL
 
 /-! ## The discharge targets (SEAM 3 and SEAM 4, bodies owed by SEAM 2) -/
 
