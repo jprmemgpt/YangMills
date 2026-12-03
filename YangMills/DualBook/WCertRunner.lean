@@ -57,13 +57,19 @@ HONEST BORDERS OF THIS RUN.
    measurement's role is honest and printed, the proof's role is certified.
 4. Refusals show RED and stop the battery, never silent green (R249 border 3).
 
-HOW TO RUN (Monty, from Papa's basepath):
+HOW TO RUN (Monty, from Papa's basepath — the LIVE EXECUTION LEG):
   cd /home/monty/YangMills && lake build YangMills.DualBook.WCertRunner
-  (builds YangMills.DualBook.IntervalHarness437 first, already green at
-  commit 0cb4662). The #eval at the bottom runs the full battery + referee +
-  hash commit and prints the same report as the node rig; allow ~15-60
-  minutes interpreted (the L=7/L=8 windings are the heavy part — the node
-  rig took ~17 minutes for the same certificates). Exit 0 = every gate green.
+  (builds YangMills.DualBook.IntervalHarness437 first, green at 0cb4662;
+  this runner compile-green at f511eb3 on leanprover/lean4:v4.37.0-rc1).
+  The battery now runs NATIVELY through the lean_exe target: WCertMain.lean
+  (module YangMills.DualBook.WCertMain) owns the entry point; add to
+  lakefile.lean:  lean_exe wcert where root := `YangMills.DualBook.WCertMain
+  Then:  lake exe wcert  — all six L = 3..8, live per-L output, count
+  referee, FNV-1a hash commit (expect c63587d0, exit 0). Split runs receipt
+  subsets live:  lake exe wcert 3 4 5 6  then  lake exe wcert 7 8  (a split
+  prints SPLIT RUN and gates no hash commit; the full run owes c63587d0).
+  The interpreted #eval is REMOVED (it buffered all output and stalled 15-60
+  minutes — Monty removed it for the clean f511eb3 build).
 
 RESERVED ADDRESS: /home/monty/YangMills/YangMills/DualBook/WCertRunner.lean
 (module YangMills.DualBook.WCertRunner). No imports beyond the harness. The
@@ -76,9 +82,6 @@ import YangMills.DualBook.IntervalHarness437
 set_option linter.unusedVariables false
 
 namespace WCert
-
-deriving instance Inhabited for Ball
-deriving instance Inhabited for CBall
 
 -- ============ 1. exact helpers (Nat bit ops, gcd, rationals) ============
 
@@ -106,7 +109,11 @@ def gcdN (a b : Nat) : Nat := Id.run do
 structure Tq where
   n : Int
   d : Int
-  deriving Inhabited
+
+/-- 4.37 wants Inhabited for the bracket-indexing teeth (Monty receipt, f511eb3). -/
+instance : Inhabited Ball := ⟨⟨0, 0⟩⟩
+instance : Inhabited CBall := ⟨⟨⟨0, 0⟩, ⟨0, 0⟩⟩⟩
+instance : Inhabited Tq := ⟨⟨1, 1⟩⟩
 
 /-- Add the period (for the cyclic wrap segment). -/
 def shiftTq (t : Tq) (p : Tq) : Tq := { n := t.n * p.d + p.n * t.d, d := t.d * p.d }
@@ -261,13 +268,13 @@ def sectorBookDPL (L : Nat) (tx ty : Bool) : List Int := Id.run do
   let V := if ty then vbTwCount L else vbCount L
   let zeroPoly := (Array.replicate (D + 1) 0).toList
   -- one uniform transition: weight V[a] + popc(a^b)
-  let mut M := Array.replicate (n * n) zeroPoly
+  let mut Mb := Array.replicate (n * n) zeroPoly
   for a in List.range n do
     for b in List.range n do
       let c := V a + popcN (a ^^^ b)
-      let cell := M[a * n + b]!.toArray
+      let cell := Mb[a * n + b]!.toArray
       let cell := cell.set! c (cell[c]! + 1)
-      M := M.set! (a * n + b) cell.toList
+      Mb := Mb.set! (a * n + b) cell.toList
   let step : Array (List Int) → Bool → Array (List Int) := fun M0 twist =>
     Id.run do
       let mut N := Array.replicate (n * n) zeroPoly
@@ -284,6 +291,7 @@ def sectorBookDPL (L : Nat) (tx ty : Bool) : List Int := Id.run do
               if x != 0 then dst := dst.set! (e + c) (dst[e + c]! + x)
             N := N.set! (u * n + w) dst.toList
       N
+  let mut M := Mb
   for _st in List.range (L - 2) do
     M := step M false
   M := step M true
@@ -445,9 +453,9 @@ def PASSCAP : Nat := 160
 t_i = (i + 1/2)/N, theta = 2 pi t; arc bound P'(r)·r·|dtheta| (coefficients
 non-negative so the ball magnitude is the true bound). -/
 def circleWind (g : Rig) (coeffs : List Int) (rK : Int) (k0 : Nat) : Option (Int × Nat) :=
-  let piB := Rig.pi g
   let N := 2 ^ k0
   let rBall := Rig.ofRat g rK WGRID
+  let piB := Rig.pi g
   let mkPt : Tq → CBall := fun t =>
     let th := Rig.mul g piB (Rig.ofRat g (2 * t.n) t.d)
     { re := Rig.mul g rBall (Rig.cosWith g piB th), im := Rig.mul g rBall (Rig.sinWith g piB th) }
@@ -465,14 +473,13 @@ def circleWind (g : Rig) (coeffs : List Int) (rK : Int) (k0 : Nat) : Option (Int
     for i in List.range N do
       arr := arr.push { n := 2 * (i : Int) + 1, d := 2 * (N : Int) }
     arr
-  let ctx : WindCtx := WindCtx.mk g coeffs { n := 1, d := 1 } mkPt arcBall (((3 : Int) ^ DEPTHCAP) * (ts[0]!).d)
+  let ctx : WindCtx := WindCtx.mk g coeffs ⟨1, 1⟩ mkPt arcBall ((3 ^ DEPTHCAP : Int) * ts[0]!.d)
   let imgs := ts.map (fun t => chornner g coeffs (mkPt t))
   windLoop PASSCAP ctx ts imgs
 
 /-- Winding of p on the K-rectangle [klo, khi]/WGRID x [-dG, dG]/WGRID image boundary
 (s = exp(-2K) map), walked as one closed curve. -/
 def rectWind (g : Rig) (coeffs : List Int) (klo khi dG : Int) : Option (Int × Nat) :=
-  let piB := Rig.pi g
   let corners : List (Int × Int) := [(klo, -dG), (khi, -dG), (khi, dG), (klo, dG)]
   let Kof : Tq → Int × Int := fun t =>
     let e := t.n / t.d
@@ -480,6 +487,7 @@ def rectWind (g : Rig) (coeffs : List Int) (klo khi dG : Int) : Option (Int × N
     let c1 := corners[(e % 4).toNat]!
     let c2 := corners[((e + 1) % 4).toNat]!
     (c1.1 * t.d + (c2.1 - c1.1) * frn, c1.2 * t.d + (c2.2 - c1.2) * frn)
+  let piB := Rig.pi g
   let mkPt : Tq → CBall := fun t =>
     let (krn, kin) := Kof t
     let mag := Rig.exp g (Rig.ofRat g (-2 * krn) (WGRID * t.d))
@@ -504,7 +512,7 @@ def rectWind (g : Rig) (coeffs : List Int) (klo khi dG : Int) : Option (Int × N
     for i in List.range (4 * N0) do
       arr := arr.push { n := 2 * (i : Int) + 1, d := 2 * ((4 * N0) : Int) }
     arr
-  let ctx : WindCtx := WindCtx.mk g coeffs { n := 4, d := 1 } mkPt arcBall (((3 : Int) ^ DEPTHCAP) * (ts[0]!).d)
+  let ctx : WindCtx := WindCtx.mk g coeffs ⟨4, 1⟩ mkPt arcBall ((3 ^ DEPTHCAP : Int) * ts[0]!.d)
   let imgs := ts.map (fun t => chornner g coeffs (mkPt t))
   windLoop PASSCAP ctx ts imgs
 
@@ -567,7 +575,7 @@ def fnvH (s : String) : Nat := Id.run do
   h
 
 def hexDigit (v : Nat) : Char :=
-  "0123456789abcdef".toList[v % 16]!
+  ("0123456789abcdef".toList)[v % 16]!
 
 /-- 8 lowercase hex digits, zero-padded (matches the JS rig's toString(16) pad). -/
 def hex8 (h : Nat) : String := Id.run do
@@ -658,10 +666,10 @@ structure Sched where
   rShi : Int  -- outer s-radius, k/4096
   klo : Int   -- K-band left edge, k/4096
   khi : Int   -- K-band right edge, k/4096
-  expInnerT : Int
-  expOuterT : Int
-  expInnerS : Int
-  expOuterS : Int
+  expInnerT : Int  -- expected inner-T window winding
+  expOuterT : Int  -- expected outer-T window winding
+  expInnerS : Int  -- expected inner-S window winding
+  expOuterS : Int  -- expected outer-S window winding
   mMinusW : Nat -- multiplicity of root -1 in W
   deff : Nat    -- expected deflated degree (union count per R72a)
   wcertLo : Int -- certified W_cert lower bound, ulps @ 2^-192 (from the node run; recheck)
@@ -812,23 +820,40 @@ def expectedHash : String := "c63587d0"
 
 -- ============ 5. the report ============
 
-def runAll : IO UInt32 := do
+/-- The schedule for a given L (3..8), for split runs. -/
+def schedFor (L : Nat) : Option Sched := scheds.find? (fun s => s.L == L)
+
+def allLs : List Nat := [3, 4, 5, 6, 7, 8]
+
+/-- The parameterized runner (the exe's engine): prints each L's checks as
+they complete (live per-L output for the native exe) and flushes after every L,
+and gates the FNV-1a hash commit on the FULL set (a split run receipts its
+subset battery and honestly owes the full-run commit). -/
+def runSome (Ls : List Nat) : IO UInt32 := do
   let g := mkRig 192
   let t0 ← IO.monoMsNow
   let mut checks : List Check := []
   let mut batches : List String := []
-  for s in scheds do
-    let (cs, batch) := certL g s
-    for c in cs do
-      IO.println ((if c.ok then "PASS" else "FAIL") ++ "  " ++ c.name
-        ++ (if c.detail != "" then "  — " ++ c.detail else ""))
-    checks := checks ++ cs
-    batches := batches ++ [batch]
-    IO.println ("--- " ++ batch)
+  for L in Ls do
+    match schedFor L with
+    | none => IO.println ("SKIP  no schedule for L=" ++ toString L)
+    | some s =>
+      let (cs, batch) := certL g s
+      for c in cs do
+        IO.println ((if c.ok then "PASS" else "FAIL") ++ "  " ++ c.name
+          ++ (if c.detail != "" then "  — " ++ c.detail else ""))
+      checks := checks ++ cs
+      batches := batches ++ [batch]
+      IO.println ("--- " ++ batch)
+      (← IO.getStdout).flush
   let pass := (checks.filter (·.ok)).length
   let t1 ← IO.monoMsNow
   IO.println ("BATTERY: " ++ toString pass ++ "/" ++ toString checks.length
     ++ " in " ++ toString (t1 - t0) ++ "ms")
+  if Ls != allLs then
+    IO.println ("SPLIT RUN L=" ++ toString Ls ++ " — no hash commit (full run owed)")
+    if pass != checks.length then return 1
+    return 0
   let commit := fnv1a (String.intercalate "\n" batches)
   IO.println ("HASH COMMIT (FNV-1a over all batches): " ++ commit)
   IO.println ("EXPECTED HASH (node receipt, r250_cert_receipt.txt): " ++ expectedHash)
@@ -836,5 +861,6 @@ def runAll : IO UInt32 := do
   if commit != expectedHash then return 1
   return 0
 
-end WCert
+def runAll : IO UInt32 := runSome allLs
 
+end WCert

@@ -804,6 +804,6 @@ def runAll : IO UInt32 := do
   if exact != 300 then return 1
   return 0
 
-def main : IO UInt32 := runAll
+private def main : IO UInt32 := runAll
 
 #eval runAll
