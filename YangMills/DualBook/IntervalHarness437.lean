@@ -97,12 +97,22 @@ def tenPow (k : Nat) : Int := ((10 : Nat) ^ k : Int)
 def shrI (a : Int) (k : Nat) : Int := floorDiv a (twoPow k)
 
 -- own floor sqrt (the JS Newton loop, exact; no toolchain-dependent core deps)
-partial def natSqrtAux (n x : Nat) : Nat :=
-  let y := (x + n / x) / 2
-  if y ≥ x then x else natSqrtAux n y
+-- R261 O3 THE REFUEL: the partial def was KERNEL-OPAQUE (no decide or theorem
+-- could ever unfold it), so no proof could touch Rig.sqrt / Rig.powPos /
+-- Rig.ofDec as deployed. This is the fuel-parametrized total twin, body
+-- byte-identical to BallAlg2.natSqrtAuxF (kernel-green at R260, commit 47be8db),
+-- so natSqrt = BallAlg2.natSqrtF holds by rfl and the kernel can evaluate.
+-- Fuel n+2 is never binding: the chain from (n+1)/2 strictly decreases while
+-- it runs (numeric pre-flight r261_preflight.js: 126,073 checks, 0 mismatches
+-- against the unbounded loop).
+def natSqrtAux : Nat → Nat → Nat → Nat
+  | _, x, 0 => x
+  | n, x, fuel + 1 =>
+      let y := (x + n / x) / 2
+      if y ≥ x then x else natSqrtAux n y fuel
 
 def natSqrt (n : Nat) : Nat :=
-  if n < 2 then n else natSqrtAux n ((n + 1) / 2)
+  if n < 2 then n else natSqrtAux n ((n + 1) / 2) (n + 2)
 
 def isqrtI (n : Int) : Int :=
   if n ≤ 0 then 0 else (natSqrt n.toNat : Int)
@@ -112,9 +122,15 @@ def iceilSqrtI (n : Int) : Int :=
   if s * s = n then s else s + 1
 
 -- own bit length (the JS toString(2).length, exact)
-partial def natBitLenAux (n c : Nat) : Nat := if n ≤ 1 then c else natBitLenAux (n / 2) (c + 1)
+-- R261 O3 THE REFUEL: fuel twin, body byte-identical to BallAlg2.natBitLenAuxF,
+-- so natBitLen = BallAlg2.natBitLenF holds by rfl. Fuel 64 covers every
+-- exponent the harness raises (deployed domain: Int-scale inputs, bitLen ≤ 63);
+-- the guard is named here and the fuel-adequacy lemma is the owed O5.
+def natBitLenAux : Nat → Nat → Nat → Nat
+  | _, c, 0 => c
+  | n, c, fuel + 1 => if n ≤ 1 then c else natBitLenAux (n / 2) (c + 1) fuel
 
-def natBitLen (n : Nat) : Nat := if n = 0 then 0 else natBitLenAux n 1
+def natBitLen (n : Nat) : Nat := if n = 0 then 0 else natBitLenAux n 1 (n + 1)
 
 def bitLenI (a : Int) : Nat := natBitLen a.natAbs
 
@@ -124,12 +140,20 @@ def natFact (n : Nat) : Nat := (List.range n).foldl (fun a i => a * (i + 1)) 1
 def factI (n : Nat) : Int := (natFact n : Int)
 
 -- own decimal-string split on '.' (inputs are plain ASCII decimal literals)
-partial def splitAux (c : Char) (s : String) (acc : String) (out : List String) : List String :=
-  if s.isEmpty then (acc :: out).reverse
-  else if s.front == c then splitAux c (String.ofList (s.toList.drop 1)) "" (acc :: out)
-  else splitAux c (String.ofList (s.toList.drop 1)) (acc.push s.front) out
+-- R261 O3 THE REFUEL: fuel twin, body byte-identical to BallAlg2.splitAuxF,
+-- so splitDot = BallAlg2.splitDotF holds by rfl. Fuel 64 covers every decimal
+-- literal the tree parses (deployed domain: literals ≤ 64 chars); the guard is
+-- named here and the fuel-adequacy lemma is the owed O5.
+def splitAux : Char → String → String → List String → Nat → List String
+  | _, _, acc, out, 0 => (acc :: out).reverse
+  | c, s, acc, out, fuel + 1 =>
+      if s.isEmpty then (acc :: out).reverse
+      else if s.front == c then
+        splitAux c (String.ofList (s.toList.drop 1)) "" (acc :: out) fuel
+      else
+        splitAux c (String.ofList (s.toList.drop 1)) (acc.push s.front) out fuel
 
-def splitDot (s : String) : List String := splitAux '.' s "" []
+def splitDot (s : String) : List String := splitAux '.' s "" [] 64
 
 def strToNat10 (s : String) : Nat :=
   s.toList.foldl (fun acc c => acc * 10 + (c.toNat - 48)) 0

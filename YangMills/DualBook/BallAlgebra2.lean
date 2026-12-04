@@ -181,7 +181,7 @@ def natBitLenAuxF : Nat → Nat → Nat → Nat
   | n, c, fuel + 1 => if n ≤ 1 then c else natBitLenAuxF (n / 2) (c + 1) fuel
 
 /-- Total twin of natBitLen (same wrapper, fuel-param core). -/
-def natBitLenF (n : Nat) : Nat := if n = 0 then 0 else natBitLenAuxF n 1 64
+def natBitLenF (n : Nat) : Nat := if n = 0 then 0 else natBitLenAuxF n 1 (n + 1)
 
 /-- Fuel-param twin of natSqrtAux: the Newton loop with an explicit budget.
 The exit test is verbatim the deployed one: y = (x + n/x)/2, exit when y ≥ x. -/
