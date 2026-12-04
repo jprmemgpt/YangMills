@@ -687,7 +687,7 @@ def scheds : List Sched := [sched3, sched4, sched5, sched6, sched7, sched8]
 -- expected strip/positivity outcomes (all sectors zero-free at d = 1/16, positive on band)
 def STRIPD : Int := 256  -- d = 1/16 in 1/4096 units
 -- expected count-referee circle radius and initial k0
-def COUNTR : Int := 4
+def COUNTR : Int := 4 * WGRID
 
 -- ============ 4. the teeth and certificates per L ============
 
