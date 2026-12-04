@@ -733,6 +733,7 @@ sector, count referee. Returns the checks and the FNV-1a batch line. -/
 def certL (g : Rig) (s : Sched) : List Check × String := Id.run do
   let (w, ppp, pap, paa) := booksFor s.L
   let tag := "L=" ++ toString s.L
+  let btag := "L" ++ toString s.L
   -- --- exact teeth ---
   let sumW := sumBook w
   let sumPpp := sumBook ppp
@@ -802,7 +803,7 @@ def certL (g : Rig) (s : Sched) : List Check × String := Id.run do
         (match cS with | some r => "wind=" ++ toString r.1 ++ " segs=" ++ toString r.2 ++ " vs Deff=" ++ toString s.deff | none => "REFUSED") ]
   -- --- the FNV-1a batch line (same shape as the node receipt) ---
   let wOf (r : Option (Int × Nat)) : String := match r with | some x => toString x.1 | none => "REF"
-  let batch := tag ++ "|W" ++ fnv1a (bookStr w) ++ "|Ppp" ++ fnv1a (bookStr ppp)
+  let batch := btag ++ "|W" ++ fnv1a (bookStr w) ++ "|Ppp" ++ fnv1a (bookStr ppp)
     ++ "|Pap" ++ fnv1a (bookStr pap) ++ "|Paa" ++ fnv1a (bookStr paa)
     ++ "|innerT=" ++ wOf iT ++ "|outerT=" ++ wOf oT ++ "|innerS=" ++ wOf iS ++ "|outerS=" ++ wOf oS
     ++ "|Wcert=" ++ (if wcLo > 0 then "POSITIVE" else "FAIL")
