@@ -743,6 +743,17 @@ def certL (g : Rig) (s : Sched) : List Check × String := Id.run do
   let (mWp, wdef) := deflateAt w1 (1)
   let (mPm, _) := deflateAt ppp (-1)
   let (mPp, _) := deflateAt ppp (1)
+  let t_iT := Task.spawn (fun _ => circleWind g w s.rTlo 7)
+  let t_oT := Task.spawn (fun _ => circleWind g w s.rThi 7)
+  let t_iS := Task.spawn (fun _ => circleWind g ppp s.rSlo 7)
+  let t_oS := Task.spawn (fun _ => circleWind g ppp s.rShi 7)
+  let t_rPp := Task.spawn (fun _ => rectWind g ppp s.klo s.khi STRIPD)
+  let t_rAp := Task.spawn (fun _ => rectWind g pap s.klo s.khi STRIPD)
+  let t_rAa := Task.spawn (fun _ => rectWind g paa s.klo s.khi STRIPD)
+  let k0T := max 6 (ceilLog2Up (8 * degBook (trimBookL wdef)))
+  let k0S := max 6 (ceilLog2Up (8 * degBook ppp))
+  let t_cT := Task.spawn (fun _ => circleWind g (trimBookL wdef) COUNTR k0T)
+  let t_cS := Task.spawn (fun _ => circleWind g ppp COUNTR k0S)
   let mut checks :=
     [ mkChk (tag ++ " sum W = 2^(L^2+1)") (sumW == twoPow (s.L * s.L + 1)) ("sum=" ++ toString sumW)
     , mkChk (tag ++ " sum Ppp = 2^(L^2)") (sumPpp == twoPow (s.L * s.L)) ("sum=" ++ toString sumPpp)
@@ -756,10 +767,10 @@ def certL (g : Rig) (s : Sched) : List Check × String := Id.run do
     , mkChk (tag ++ " Ppp multiplicity at +-1 = 0") (mPm == 0 && mPp == 0) ("m-=" ++ toString mPm ++ " m+=" ++ toString mPp) ]
   if s.L == 3 then checks := checks ++ teeth3
   -- --- window certificates ---
-  let iT := circleWind g w s.rTlo 7
-  let oT := circleWind g w s.rThi 7
-  let iS := circleWind g ppp s.rSlo 7
-  let oS := circleWind g ppp s.rShi 7
+  let iT := t_iT.get
+  let oT := t_oT.get
+  let iS := t_iS.get
+  let oS := t_oS.get
   checks := checks ++
     [ mkChk (tag ++ " win inner T = " ++ toString s.expInnerT) (iT.isSome && (iT.get!).1 == s.expInnerT)
         (match iT with | some r => "wind=" ++ toString r.1 ++ " segs=" ++ toString r.2 | none => "REFUSED")
@@ -776,9 +787,9 @@ def certL (g : Rig) (s : Sched) : List Check × String := Id.run do
       (wcLo > 0)
       ("ball m=" ++ toString wc.m ++ " r=" ++ toString wc.r ++ " ulps @2^-192; lower " ++ low10 g.S wcLo) ]
   -- --- strip positivity per sector ---
-  let rPp := rectWind g ppp s.klo s.khi STRIPD
-  let rAp := rectWind g pap s.klo s.khi STRIPD
-  let rAa := rectWind g paa s.klo s.khi STRIPD
+  let rPp := t_rPp.get
+  let rAp := t_rAp.get
+  let rAa := t_rAa.get
   checks := checks ++
     [ mkChk (tag ++ " strip pp zero-free d=1/16") (rPp.isSome && (rPp.get!).1 == 0)
         (match rPp with | some r => "wind=" ++ toString r.1 ++ " segs=" ++ toString r.2 | none => "REFUSED")
@@ -792,10 +803,8 @@ def certL (g : Rig) (s : Sched) : List Check × String := Id.run do
     , mkChk (tag ++ " positivity ap on band") (posInterval g pap 8192 ba bb) ""
     , mkChk (tag ++ " positivity aa on band") (posInterval g paa 8192 ba bb) "" ]
   -- --- count referee ---
-  let k0T := max 6 (ceilLog2Up (8 * degBook (trimBookL wdef)))
-  let k0S := max 6 (ceilLog2Up (8 * degBook ppp))
-  let cT := circleWind g (trimBookL wdef) COUNTR k0T
-  let cS := circleWind g ppp COUNTR k0S
+  let cT := t_cT.get
+  let cS := t_cS.get
   checks := checks ++
     [ mkChk (tag ++ " count T EXACT") (cT.isSome && (cT.get!).1 == s.deff)
         (match cT with | some r => "wind=" ++ toString r.1 ++ " segs=" ++ toString r.2 ++ " vs Deff=" ++ toString s.deff | none => "REFUSED")
@@ -835,11 +844,12 @@ def runSome (Ls : List Nat) : IO UInt32 := do
   let t0 ← IO.monoMsNow
   let mut checks : List Check := []
   let mut batches : List String := []
-  for L in Ls do
-    match schedFor L with
+  let tasks := Ls.map (fun L => (L, (schedFor L).map (fun s => Task.spawn (fun _ => certL g s))))
+  for (L, mt) in tasks do
+    match mt with
     | none => IO.println ("SKIP  no schedule for L=" ++ toString L)
-    | some s =>
-      let (cs, batch) := certL g s
+    | some t =>
+      let (cs, batch) := t.get
       for c in cs do
         IO.println ((if c.ok then "PASS" else "FAIL") ++ "  " ++ c.name
           ++ (if c.detail != "" then "  — " ++ c.detail else ""))
