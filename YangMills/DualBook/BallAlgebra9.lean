@@ -178,32 +178,11 @@ of deployed call sites onto shrB_fixed can never lose a real. -/
 theorem shrB_fixed_widens (g : Rig) (a : Ball) (k : Nat) (x : ℝ)
     (hx : Rig.holdsReal g (Rig.shrB g a k) x) :
     Rig.holdsReal g (Rig.shrB_fixed g a k) x := by
-  have hPpos : 0 < twoPow k := twoPow_pos k
-  have hP : 0 ≤ twoPow k := by omega
-  unfold Rig.holdsReal at hx ⊢
-  simp only [Rig.shrB, Rig.shrB_fixed] at hx ⊢
-  have hs1 := floorDiv_pos_spec a.r (twoPow k) hPpos
-  have hs2 := floorDiv_pos_spec (a.r + (twoPow k - 1)) (twoPow k) hPpos
-  have e1 : shrI a.r k = floorDiv a.r (twoPow k) := rfl
-  have e2 : shrI (a.r + (twoPow k - 1)) k
-      = floorDiv (a.r + (twoPow k - 1)) (twoPow k) := rfl
-  rw [← e1] at hs1
-  rw [← e2] at hs2
-  have hmono : shrI a.r k ≤ shrI (a.r + (twoPow k - 1)) k := by
-    by_contra hcon
-    have hnot : shrI (a.r + (twoPow k - 1)) k + 1 ≤ shrI a.r k := by omega
-    have hmul : (shrI (a.r + (twoPow k - 1)) k + 1) * twoPow k
-        ≤ shrI a.r k * twoPow k := by
-      first
-        | exact mul_le_mul_of_nonneg_right hnot hP
-        | exact Int.mul_le_mul_of_nonneg_right hnot hP
-        | nlinarith
-    have hexp : (shrI (a.r + (twoPow k - 1)) k + 1) * twoPow k
-        = shrI (a.r + (twoPow k - 1)) k * twoPow k + twoPow k := by ring
-    rw [hexp] at hmul
-    omega
-  have hrle : shrI a.r k + 1 ≤ shrI (a.r + (twoPow k - 1)) k + 1 := by omega
-  exact le_trans hx (by exact_mod_cast hrle)
+  -- R275: the swap makes the two roads one ball; the monotonicity bridge
+  -- retires into the identity. The explicit-unfold fallback rides inline.
+  first
+  | exact hx
+  | (unfold Rig.holdsReal Rig.shrB Rig.shrB_fixed at hx ⊢; exact hx)
 
 /-! ## Stone 3: THE FACE-LINK CAPSTONE — the deployed integer sound law
 and the deployed rational bridge compose into the real-face law. -/
@@ -290,12 +269,12 @@ and the +1 covered only one; the integer face of this hole is the
 deployed witness_shift_lost (R251, kernel-decided); here it is decided
 in real arithmetic, the arithmetic the exp door's hred hull speaks. -/
 theorem wit_shrB_old_real :
-    ¬ Rig.holdsReal (mkRig 4) (Rig.shrB (mkRig 4) ({ m := 7, r := 3 } : Ball) 2)
+    ¬ Rig.holdsReal (mkRig 4) (Rig.shrB_old (mkRig 4) ({ m := 7, r := 3 } : Ball) 2)
       (((5 : ℝ) / (32 : ℝ))) := by
   first
-    | (unfold Rig.holdsReal Rig.shrB mkRig shrI floorDiv twoPow; norm_num)
-    | (unfold Rig.holdsReal Rig.shrB mkRig; simp only [shrI, floorDiv, twoPow]; norm_num)
-    | (unfold Rig.holdsReal Rig.shrB mkRig shrI floorDiv twoPow; simp; norm_num)
+    | (unfold Rig.holdsReal Rig.shrB_old mkRig shrI floorDiv twoPow; norm_num)
+    | (unfold Rig.holdsReal Rig.shrB_old mkRig; simp only [shrI, floorDiv, twoPow]; norm_num)
+    | (unfold Rig.holdsReal Rig.shrB_old mkRig shrI floorDiv twoPow; simp; norm_num)
 
 /-- THE REPAIR, DECIDED IN REAL ARITHMETIC: the FIXED shift at the same
 site computes to {m := 1, r := 2} — the radius carries the +P slack

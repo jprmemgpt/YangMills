@@ -546,7 +546,7 @@ theorem witness_ball_holds : Rig.holdsRat (mkRig 4) ({ m := 7, r := 3 } : Ball) 
 s1 + s2 = 6 > P = 4) and the +1 covered only one. A decided counterexample is a
 first-class theorem; this one is the R251 find, kernel-checked. -/
 theorem witness_shift_lost :
-    ¬ Rig.holdsRat (mkRig 4) (Rig.shrB (mkRig 4) ({ m := 7, r := 3 } : Ball) 2) 5 32 := by
+    ¬ Rig.holdsRat (mkRig 4) (Rig.shrB_old (mkRig 4) ({ m := 7, r := 3 } : Ball) 2) 5 32 := by
   unfold Rig.holdsRat; decide
 
 /-- The fix holds the same witness: the fixed shift { m := 1, r := 2 } contains

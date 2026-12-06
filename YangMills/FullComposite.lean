@@ -87,3 +87,4 @@ import YangMills.DualBook.ThetaPoissonWindow
 import YangMills.DualBook.WCertMain
 import YangMills.DualBook.WCertRunner
 import YangMills.DualBook.BallAlgebra16
+import YangMills.DualBook.BallAlgebra17

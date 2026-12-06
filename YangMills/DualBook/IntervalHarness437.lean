@@ -250,8 +250,21 @@ def Rig.sqrt (g : Rig) (a : Ball) : Ball :=
   let hi := iceilSqrtI (a.m + a.r) * twoPow half
   { m := tdiv2 (lo + hi), r := tdiv2 (hi - lo) + 2 }
 
-def Rig.shrB (g : Rig) (a : Ball) (k : Nat) : Ball :=
+/-- R275 SNAPSHOT: the R261 holed shift, kept by name for the historical
+witnesses (witness_shift_lost, wit_shrB_old_real, wit_walk_shift_balls_differ,
+wit_walk_migration_site). The R251 double-floor hole lives in this body:
+both floor losses land at once, the +1 covers only one; witness 5/32
+lost at {7,3} k=2. Nothing deployed points at this def after R275. -/
+def Rig.shrB_old (g : Rig) (a : Ball) (k : Nat) : Ball :=
   { m := shrI a.m k, r := shrI a.r k + 1 }
+
+/-- THE R275 SWAP: the deployed shift carries the R251 repair in place —
+the radius is prescaled by the full ±P slack before the floor, so both
+floor losses are covered. Definitionally equal to Rig.shrB_fixed
+(BallAlgebra, R251), the road the certified walk has run on since R268;
+BallAlgebra17's shrB_eq_fixed is the kernel receipt of this swap. -/
+def Rig.shrB (g : Rig) (a : Ball) (k : Nat) : Ball :=
+  { m := shrI a.m k, r := shrI (a.r + (twoPow k - 1)) k + 1 }
 
 /-- a^e by squaring, e : Nat. -/
 def Rig.powPos (g : Rig) (a : Ball) (e : Nat) : Ball :=

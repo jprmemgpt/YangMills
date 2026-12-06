@@ -335,11 +335,11 @@ the old shift computes to {m := 1, r := 1}, the fixed to {m := 1, r := 2}
 (the +P radius slack), radii decided by norm_num through the deployed
 unfolds. The migration changes the machine the walk runs on. -/ 
 theorem wit_walk_shift_balls_differ :
-    Rig.shrB (mkRig 4) ({ m := 7, r := 3 } : Ball) 2
+    Rig.shrB_old (mkRig 4) ({ m := 7, r := 3 } : Ball) 2
       ≠ Rig.shrB_fixed (mkRig 4) ({ m := 7, r := 3 } : Ball) 2 := by
   intro h
-  have h1 : (Rig.shrB (mkRig 4) ({ m := 7, r := 3 } : Ball) 2).r = 1 := by
-    unfold Rig.shrB shrI floorDiv twoPow
+  have h1 : (Rig.shrB_old (mkRig 4) ({ m := 7, r := 3 } : Ball) 2).r = 1 := by
+    unfold Rig.shrB_old shrI floorDiv twoPow
     norm_num
   have h2 : (Rig.shrB_fixed (mkRig 4) ({ m := 7, r := 3 } : Ball) 2).r = 2 := by
     unfold Rig.shrB_fixed shrI floorDiv twoPow
@@ -357,11 +357,11 @@ operand HOLDS it (wit_shrB_fixed_real — 3/2 ≤ 2, decided deployed), and
 the two balls DIFFER (decided here). The walk's migration is witnessed
 exactly where the hole was found. -/ 
 theorem wit_walk_migration_site :
-    ¬ Rig.holdsReal (mkRig 4) (Rig.shrB (mkRig 4) ({ m := 7, r := 3 } : Ball) 2)
+    ¬ Rig.holdsReal (mkRig 4) (Rig.shrB_old (mkRig 4) ({ m := 7, r := 3 } : Ball) 2)
       (((5 : ℝ) / (32 : ℝ))) ∧
     Rig.holdsReal (mkRig 4) (Rig.shrB_fixed (mkRig 4) ({ m := 7, r := 3 } : Ball) 2)
       (((5 : ℝ) / (32 : ℝ))) ∧
-    Rig.shrB (mkRig 4) ({ m := 7, r := 3 } : Ball) 2
+    Rig.shrB_old (mkRig 4) ({ m := 7, r := 3 } : Ball) 2
       ≠ Rig.shrB_fixed (mkRig 4) ({ m := 7, r := 3 } : Ball) 2 :=
   ⟨wit_shrB_old_real, wit_shrB_fixed_real, wit_walk_shift_balls_differ⟩
 
