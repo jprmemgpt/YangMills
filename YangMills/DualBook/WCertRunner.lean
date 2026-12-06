@@ -134,7 +134,7 @@ def ternaryTq (a b : Tq) : Tq × Tq :=
   (q1, q2)
 
 /-- Comma splitter (the harness's splitAux with the separator argument). -/
-def splitComma (s : String) : List String := splitAux ',' s "" []
+def splitComma (s : String) : List String := s.splitOn ","
 
 /-- Book sum, degree, trimmed equality (exact Int). -/
 def sumBook (b : List Int) : Int := b.foldl (· + ·) 0
