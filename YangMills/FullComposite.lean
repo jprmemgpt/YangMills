@@ -89,3 +89,4 @@ import YangMills.DualBook.WCertRunner
 import YangMills.DualBook.BallAlgebra16
 import YangMills.DualBook.BallAlgebra17
 import YangMills.DualBook.BallAlgebra18
+import YangMills.DualBook.BallAlgebra19
