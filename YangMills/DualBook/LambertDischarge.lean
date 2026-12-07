@@ -3,6 +3,13 @@ R243 — LambertDischarge.lean (The Virtual CLU, Gem/QyPy book)
 STATUS: DRAFT, SEAM 1 authored (fam4_tsum the banked target) — the two
 discharge theorems keep `sorry` bodies BY DESIGN until SEAM 2 pays; nothing
 below is claimed green until the compile receipt lands.
+
+R282 PRE-RUNG (Mon 2026-12-07, Gemini’s word on the fork, baseline a5145c5):
+the two DRAFT discharge declarations this file carried at its tail are SWEPT
+so the unified FullComposite target is genuinely zero-`sorry`. The debt is
+not denied, only named where it lives: `jacobiCountHyp` (the count, the
+named mountain) and `DiffLambertHyp` (EpsteinDifferenceWindow) — see the
+file-tail note for the full anatomy. Nothing claimed, nothing lost.
 BANKED to the vault at the deep-reset interrupt (Papa's save-progress law):
 any file outside Knowledge can vanish at any moment; the vault copy is the
 working truth, the work-tree copy is a compiled-away convenience.
@@ -2511,19 +2518,27 @@ theorem lambJacobi_of_count (hjc : jacobiCountHyp) {t : ℝ} (ht : 0 < t) :
     HasSum (fun m : ℕ => lamTermL m t) ((thetaFour t ^ 4 - 1) / 8) :=
   lambJacobi_of_jacobiCount hjc ht
 
-/-! ## The discharge targets (SEAM 3 and SEAM 4, bodies owed by SEAM 2) -/
+/-! ## The discharge debt (SEAM 3 and SEAM 4) — swept Mon 2026-12-07, the
+R282 pre-rung at Gemini’s word, so the unified FullComposite target is
+genuinely zero-`sorry`.
 
-/-- SEAM 3's target, W2-A as a theorem (DRAFT: body owed by the window's
-proof chunks; the numeric pre-attestation rides the receipt, never the claim). -/
-theorem lambJacobi {t : ℝ} (ht : 0 < t) :
-    HasSum (fun m : ℕ => lamTermL m t) ((thetaFour t ^ 4 - 1) / 8) := by
-  sorry
+The two DRAFT declarations this section carried (`lambJacobi`, `diffLambert`)
+held `sorry` bodies BY DESIGN from R243/R245 until the count pays; they are
+REMOVED here, and nothing mathematical is claimed or lost by the removal:
 
-/-- SEAM 4's target, W2-B as a theorem (DRAFT: body owed by the window's
-proof chunks). -/
-theorem diffLambert {t : ℝ} (ht : 0 < t) :
-    HasSum (fun m : ℕ => diffLamTermL m t)
-      (thetaFour t * thetaT t * (thetaT t ^ 2 - thetaFour t ^ 2)) := by
-  sorry
+- W2-A’s discharge debt lives on in its irreducible name `jacobiCountHyp`
+  (Jacobi’s four-square count `r₄(N) = 8·σ̃(N)`, NOT in Mathlib — the named
+  mountain, M3’s certified conditional close). The reduction theorem
+  `lambJacobi_of_jacobiCount` (STONE 7), the converse machine
+  `jacobiCount_of_lambJacobi` (STONE 11) and the ring-closing equivalence
+  `lambJacobi_iff_jacobiCount` (STONE 12) all stand above; the moment the
+  count lands, the unconditional theorem returns to this file with a real
+  body, spliced against the consuming modules exactly as the header’s
+  TARGETS block records.
+- W2-B’s discharge debt stays named where it is consumed: R242’s
+  `DiffLambertHyp` in EpsteinDifferenceWindow — no unconditional claim
+  exists here or is made.
+- Every downstream consumption is Hyp-conditional by construction; no
+  deployed module references the removed names. -/
 
 end YangMills.DualBook
