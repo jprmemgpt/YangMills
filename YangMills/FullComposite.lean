@@ -99,3 +99,4 @@ import YangMills.DualBook.StarSelfDual
 import YangMills.DualBook.FormalSelfDual
 import YangMills.DualBook.T6Concrete
 import YangMills.DualBook.CosetDistinct
+import YangMills.DualBook.CubeEven
