@@ -94,3 +94,4 @@ import YangMills.DualBook.BallAlgebra20
 import YangMills.DualBook.BallAlgebra21
 import YangMills.DualBook.BallAlgebra22
 import YangMills.DualBook.BallAlgebra23
+import YangMills.DualBook.SectorCoset
