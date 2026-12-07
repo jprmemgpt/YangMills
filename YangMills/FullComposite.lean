@@ -96,3 +96,4 @@ import YangMills.DualBook.BallAlgebra22
 import YangMills.DualBook.BallAlgebra23
 import YangMills.DualBook.SectorCoset
 import YangMills.DualBook.StarSelfDual
+import YangMills.DualBook.FormalSelfDual
