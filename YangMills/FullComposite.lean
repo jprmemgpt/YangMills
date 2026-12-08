@@ -109,3 +109,4 @@ import YangMills.DualBook.CompanionSpectrum
 import YangMills.DualBook.SquarefreeBooks
 import YangMills.DualBook.UniformJordan
 import YangMills.DualBook.MixedDecomp
+import YangMills.DualBook.TollLadder
