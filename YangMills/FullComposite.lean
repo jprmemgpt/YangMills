@@ -101,3 +101,4 @@ import YangMills.DualBook.T6Concrete
 import YangMills.DualBook.CosetDistinct
 import YangMills.DualBook.CubeEven
 import YangMills.DualBook.QuotientSum
+import YangMills.DualBook.DPTable
