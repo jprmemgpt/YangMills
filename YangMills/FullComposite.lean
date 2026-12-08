@@ -108,3 +108,4 @@ import YangMills.DualBook.DPTraceBridge
 import YangMills.DualBook.CompanionSpectrum
 import YangMills.DualBook.SquarefreeBooks
 import YangMills.DualBook.UniformJordan
+import YangMills.DualBook.MixedDecomp
