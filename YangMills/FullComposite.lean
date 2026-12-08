@@ -113,3 +113,4 @@ import YangMills.DualBook.TollLadder
 import YangMills.DualBook.MixedToll
 import YangMills.DualBook.MultiRootToll
 import YangMills.DualBook.BlockBridge
+import YangMills.DualBook.ScaleFusion
