@@ -114,3 +114,4 @@ import YangMills.DualBook.MixedToll
 import YangMills.DualBook.MultiRootToll
 import YangMills.DualBook.BlockBridge
 import YangMills.DualBook.ScaleFusion
+import YangMills.DualBook.TailDecay
