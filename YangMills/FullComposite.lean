@@ -106,3 +106,4 @@ import YangMills.DualBook.AtomIndep
 import YangMills.DualBook.TransferLadder
 import YangMills.DualBook.DPTraceBridge
 import YangMills.DualBook.CompanionSpectrum
+import YangMills.DualBook.SquarefreeBooks
