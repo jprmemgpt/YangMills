@@ -104,3 +104,4 @@ import YangMills.DualBook.QuotientSum
 import YangMills.DualBook.DPTable
 import YangMills.DualBook.AtomIndep
 import YangMills.DualBook.TransferLadder
+import YangMills.DualBook.DPTraceBridge
