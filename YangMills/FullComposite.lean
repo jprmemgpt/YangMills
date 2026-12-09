@@ -117,3 +117,4 @@ import YangMills.DualBook.ScaleFusion
 import YangMills.DualBook.TailDecay
 import YangMills.DualBook.TsumBound
 import YangMills.DualBook.HeadTail
+import YangMills.DualBook.TruncError
