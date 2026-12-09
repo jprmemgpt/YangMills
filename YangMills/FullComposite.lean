@@ -119,3 +119,4 @@ import YangMills.DualBook.TsumBound
 import YangMills.DualBook.HeadTail
 import YangMills.DualBook.TruncError
 import YangMills.DualBook.CutFormula
+import YangMills.DualBook.CauchyLimit
