@@ -122,3 +122,4 @@ import YangMills.DualBook.CutFormula
 import YangMills.DualBook.CauchyLimit
 import YangMills.DualBook.VolumeLimit
 import YangMills.DualBook.GeneralVolume
+import YangMills.DualBook.OuterWire
