@@ -127,3 +127,5 @@ import YangMills.DualBook.UVUniform
 import YangMills.DualBook.EnvelopeFamily
 import YangMills.DualBook.SpectralFlow
 import YangMills.DualBook.MultiBlock
+import YangMills.DualBook.MultiEigen
+import YangMills.DualBook.SpectralTail
