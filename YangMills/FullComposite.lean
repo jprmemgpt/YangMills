@@ -129,3 +129,4 @@ import YangMills.DualBook.SpectralFlow
 import YangMills.DualBook.MultiBlock
 import YangMills.DualBook.MultiEigen
 import YangMills.DualBook.SpectralTail
+import YangMills.DualBook.OperatorLevel
