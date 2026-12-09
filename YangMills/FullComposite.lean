@@ -120,3 +120,4 @@ import YangMills.DualBook.HeadTail
 import YangMills.DualBook.TruncError
 import YangMills.DualBook.CutFormula
 import YangMills.DualBook.CauchyLimit
+import YangMills.DualBook.VolumeLimit
