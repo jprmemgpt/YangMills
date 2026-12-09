@@ -124,3 +124,4 @@ import YangMills.DualBook.VolumeLimit
 import YangMills.DualBook.GeneralVolume
 import YangMills.DualBook.OuterWire
 import YangMills.DualBook.UVUniform
+import YangMills.DualBook.EnvelopeFamily
