@@ -132,3 +132,4 @@ import YangMills.DualBook.SpectralTail
 import YangMills.DualBook.OperatorLevel
 import YangMills.DualBook.ConcreteTransfer
 import YangMills.DualBook.FlowingGap
+import YangMills.DualBook.FlowingProjection
