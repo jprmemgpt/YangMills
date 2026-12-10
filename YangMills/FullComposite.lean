@@ -134,3 +134,4 @@ import YangMills.DualBook.ConcreteTransfer
 import YangMills.DualBook.FlowingGap
 import YangMills.DualBook.FlowingProjection
 import YangMills.DualBook.FlowingAmplitudes
+import YangMills.DualBook.WilsonLattice
