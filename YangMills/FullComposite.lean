@@ -137,3 +137,4 @@ import YangMills.DualBook.FlowingAmplitudes
 import YangMills.DualBook.WilsonLattice
 import YangMills.DualBook.NonabelianWilson
 import YangMills.DualBook.UnitaryOrbit
+import YangMills.DualBook.TransferMatrix
