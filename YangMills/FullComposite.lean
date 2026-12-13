@@ -142,3 +142,4 @@ import YangMills.DualBook.TimeReflection
 import YangMills.DualBook.WilsonChannel
 import YangMills.DualBook.OSAssembly
 import YangMills.DualBook.MixedPlane
+import YangMills.DualBook.VolumeUniform
