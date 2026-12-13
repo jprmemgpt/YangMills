@@ -147,3 +147,4 @@ import YangMills.DualBook.CylinderConsistency
 import YangMills.DualBook.CylinderZMod
 import YangMills.DualBook.CylinderFraction
 import YangMills.DualBook.CylinderPushforward
+import YangMills.DualBook.CylinderState
