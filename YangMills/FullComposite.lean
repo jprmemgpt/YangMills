@@ -155,3 +155,4 @@ import YangMills.DualBook.CylinderSemigroup
 import YangMills.DualBook.PlaquetteFlow
 import YangMills.DualBook.PlaquetteAction
 import YangMills.DualBook.PlaquetteStabilizer
+import YangMills.DualBook.ConnectivityCut
