@@ -143,3 +143,4 @@ import YangMills.DualBook.WilsonChannel
 import YangMills.DualBook.OSAssembly
 import YangMills.DualBook.MixedPlane
 import YangMills.DualBook.VolumeUniform
+import YangMills.DualBook.CylinderConsistency
