@@ -145,3 +145,4 @@ import YangMills.DualBook.MixedPlane
 import YangMills.DualBook.VolumeUniform
 import YangMills.DualBook.CylinderConsistency
 import YangMills.DualBook.CylinderZMod
+import YangMills.DualBook.CylinderFraction
