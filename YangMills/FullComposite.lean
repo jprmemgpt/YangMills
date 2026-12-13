@@ -151,3 +151,4 @@ import YangMills.DualBook.CylinderState
 import YangMills.DualBook.CylinderFamily
 import YangMills.DualBook.CylinderWeight
 import YangMills.DualBook.CylinderFlow
+import YangMills.DualBook.CylinderSemigroup
