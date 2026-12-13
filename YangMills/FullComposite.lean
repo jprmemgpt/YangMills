@@ -149,3 +149,4 @@ import YangMills.DualBook.CylinderFraction
 import YangMills.DualBook.CylinderPushforward
 import YangMills.DualBook.CylinderState
 import YangMills.DualBook.CylinderFamily
+import YangMills.DualBook.CylinderWeight
