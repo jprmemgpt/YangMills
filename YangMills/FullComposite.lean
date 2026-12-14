@@ -162,3 +162,4 @@ import YangMills.DualBook.GaugeProb
 import YangMills.DualBook.GaugeLaplace
 import YangMills.DualBook.GaugeGibbs
 import YangMills.DualBook.GaugeFree
+import YangMills.DualBook.GaugeUniform
