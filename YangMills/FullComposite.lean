@@ -165,3 +165,4 @@ import YangMills.DualBook.GaugeFree
 import YangMills.DualBook.GaugeUniform
 import YangMills.DualBook.GaugeWhole
 import YangMills.DualBook.GaugeConditional
+import YangMills.DualBook.GaugeKernel
