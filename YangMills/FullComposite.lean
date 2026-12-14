@@ -159,3 +159,4 @@ import YangMills.DualBook.ConnectivityCut
 import YangMills.DualBook.GaugeQuotient
 import YangMills.DualBook.GaugeMeasure
 import YangMills.DualBook.GaugeProb
+import YangMills.DualBook.GaugeLaplace
