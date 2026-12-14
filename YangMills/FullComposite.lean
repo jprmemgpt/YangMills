@@ -157,3 +157,4 @@ import YangMills.DualBook.PlaquetteAction
 import YangMills.DualBook.PlaquetteStabilizer
 import YangMills.DualBook.ConnectivityCut
 import YangMills.DualBook.GaugeQuotient
+import YangMills.DualBook.GaugeMeasure
