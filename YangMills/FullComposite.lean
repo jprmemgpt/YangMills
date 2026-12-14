@@ -169,3 +169,4 @@ import YangMills.DualBook.GaugeKernel
 import YangMills.DualBook.GaugeFluctuation
 import YangMills.DualBook.GaugeMoment
 import YangMills.DualBook.GaugeVariance
+import YangMills.DualBook.GaugeChebyshev
