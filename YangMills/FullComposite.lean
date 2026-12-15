@@ -172,3 +172,4 @@ import YangMills.DualBook.GaugeVariance
 import YangMills.DualBook.GaugeChebyshev
 import YangMills.DualBook.GaugeTightness
 import YangMills.DualBook.GaugeCardinality
+import YangMills.DualBook.GaugeNear
