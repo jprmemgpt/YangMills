@@ -176,3 +176,4 @@ import YangMills.DualBook.GaugeNear
 import YangMills.DualBook.GaugeCertainty
 import YangMills.DualBook.GaugeWitness
 import YangMills.DualBook.GaugePair
+import YangMills.DualBook.GaugeFamily
