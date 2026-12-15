@@ -173,3 +173,4 @@ import YangMills.DualBook.GaugeChebyshev
 import YangMills.DualBook.GaugeTightness
 import YangMills.DualBook.GaugeCardinality
 import YangMills.DualBook.GaugeNear
+import YangMills.DualBook.GaugeCertainty
