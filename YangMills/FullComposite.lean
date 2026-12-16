@@ -178,3 +178,4 @@ import YangMills.DualBook.GaugeWitness
 import YangMills.DualBook.GaugePair
 import YangMills.DualBook.GaugeFamily
 import YangMills.DualBook.GaugeFiber
+import YangMills.DualBook.GaugeCoupling
