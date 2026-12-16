@@ -190,3 +190,4 @@ import YangMills.DualBook.GaugeDeviationCensus
 import YangMills.DualBook.GaugeCensusTightness
 import YangMills.DualBook.GaugeSplitBalance
 import YangMills.DualBook.GaugeCenterFreeBalance
+import YangMills.DualBook.GaugeAxisVariance
