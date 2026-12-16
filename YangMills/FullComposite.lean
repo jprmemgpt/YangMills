@@ -181,3 +181,4 @@ import YangMills.DualBook.GaugeFiber
 import YangMills.DualBook.GaugeCoupling
 import YangMills.DualBook.GaugeMean
 import YangMills.DualBook.GaugeMeanTail
+import YangMills.DualBook.GaugeCompensation
