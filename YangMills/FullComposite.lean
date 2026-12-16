@@ -184,3 +184,4 @@ import YangMills.DualBook.GaugeMeanTail
 import YangMills.DualBook.GaugeCompensation
 import YangMills.DualBook.GaugeCompSquares
 import YangMills.DualBook.GaugeShortRiser
+import YangMills.DualBook.GaugeFilteredRiser
