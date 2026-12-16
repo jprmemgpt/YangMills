@@ -192,3 +192,4 @@ import YangMills.DualBook.GaugeSplitBalance
 import YangMills.DualBook.GaugeCenterFreeBalance
 import YangMills.DualBook.GaugeAxisVariance
 import YangMills.DualBook.GaugeArgmin
+import YangMills.DualBook.GaugeWeightedArgmin
