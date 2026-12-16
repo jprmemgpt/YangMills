@@ -188,3 +188,4 @@ import YangMills.DualBook.GaugeFilteredRiser
 import YangMills.DualBook.GaugeCountBound
 import YangMills.DualBook.GaugeDeviationCensus
 import YangMills.DualBook.GaugeCensusTightness
+import YangMills.DualBook.GaugeSplitBalance
