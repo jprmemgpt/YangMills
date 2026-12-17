@@ -197,3 +197,4 @@ import YangMills.DualBook.GaugeWeightedTail
 import YangMills.DualBook.GaugeGibbsFalloff
 import YangMills.DualBook.GaugeGibbsConditional
 import YangMills.DualBook.GaugeGibbsChernoff
+import YangMills.DualBook.GaugeGibbsZFree
