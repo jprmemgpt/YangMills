@@ -203,3 +203,4 @@ import YangMills.DualBook.GaugeUniformTight
 import YangMills.DualBook.GaugeCylinderTight
 import YangMills.DualBook.GaugeCylinderCap
 import YangMills.DualBook.CylinderBox
+import YangMills.DualBook.GaugeCylinderMeasure
