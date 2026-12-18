@@ -209,3 +209,4 @@ import YangMills.DualBook.GaugeCylinderProjective
 import YangMills.DualBook.GaugeCylinderFiber
 import YangMills.DualBook.GaugeThread
 import YangMills.DualBook.GaugeCylinderPremeasure
+import YangMills.DualBook.GaugeCylinderInter
