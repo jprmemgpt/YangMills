@@ -206,3 +206,4 @@ import YangMills.DualBook.CylinderBox
 import YangMills.DualBook.GaugeCylinderMeasure
 import YangMills.DualBook.GaugeCylinderMarginal
 import YangMills.DualBook.GaugeCylinderProjective
+import YangMills.DualBook.GaugeCylinderFiber
