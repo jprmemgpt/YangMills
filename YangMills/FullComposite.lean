@@ -213,3 +213,4 @@ import YangMills.DualBook.GaugeCylinderInter
 import YangMills.DualBook.GaugeCylinderAlgebra
 import YangMills.DualBook.GaugeCylinderOuter
 import YangMills.DualBook.GaugeCylinderCaratheodory
+import YangMills.DualBook.GaugeCylinderCompact
