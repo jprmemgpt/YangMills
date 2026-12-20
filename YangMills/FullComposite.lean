@@ -217,3 +217,4 @@ import YangMills.DualBook.GaugeCylinderCompact
 import YangMills.DualBook.GaugeCylinderGibbs
 import YangMills.DualBook.GaugeCylinderTilt
 import YangMills.DualBook.GaugeCylinderEdge
+import YangMills.DualBook.GaugeCylinderTriangle
