@@ -222,3 +222,4 @@ import YangMills.DualBook.GaugeCylinderPlaquette
 import YangMills.DualBook.GaugeCylinderSum
 import YangMills.DualBook.GaugeCylinderStack
 import YangMills.DualBook.GaugeCylinderChain
+import YangMills.DualBook.GaugeCylinderTower
