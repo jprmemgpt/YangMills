@@ -227,3 +227,4 @@ import YangMills.DualBook.GaugeCylinderDiscrete
 import YangMills.DualBook.GaugeCylinderKolmogorov
 import YangMills.DualBook.GaugeCylinderProkhorov
 import YangMills.DualBook.GaugeCylinderInteract
+import YangMills.DualBook.GaugeCylinderBlanket
