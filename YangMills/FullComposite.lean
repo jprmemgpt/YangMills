@@ -224,3 +224,4 @@ import YangMills.DualBook.GaugeCylinderStack
 import YangMills.DualBook.GaugeCylinderChain
 import YangMills.DualBook.GaugeCylinderTower
 import YangMills.DualBook.GaugeCylinderDiscrete
+import YangMills.DualBook.GaugeCylinderKolmogorov
