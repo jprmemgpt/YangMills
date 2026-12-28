@@ -240,3 +240,4 @@ import YangMills.DualBook.OSReconstruction
 import YangMills.DualBook.HankelConvexity
 import YangMills.DualBook.HilbertCompletion
 import YangMills.DualBook.InfiniteHorizon
+import YangMills.DualBook.ClusterNorm
