@@ -234,3 +234,4 @@ import YangMills.OpenAIFactor.AssumptionDiff
 import YangMills.DualBook.RunningCoupling
 import YangMills.DualBook.TwoLoopCorrection
 import YangMills.DualBook.TrajectoryComparison
+import YangMills.DualBook.BlockInduction
