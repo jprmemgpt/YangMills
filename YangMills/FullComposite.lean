@@ -237,3 +237,4 @@ import YangMills.DualBook.TrajectoryComparison
 import YangMills.DualBook.BlockInduction
 import YangMills.DualBook.GaugeComposition
 import YangMills.DualBook.OSReconstruction
+import YangMills.DualBook.HankelConvexity
