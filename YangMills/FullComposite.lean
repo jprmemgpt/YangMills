@@ -241,3 +241,4 @@ import YangMills.DualBook.HankelConvexity
 import YangMills.DualBook.HilbertCompletion
 import YangMills.DualBook.InfiniteHorizon
 import YangMills.DualBook.ClusterNorm
+import YangMills.DualBook.MassGap
