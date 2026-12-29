@@ -242,3 +242,4 @@ import YangMills.DualBook.HilbertCompletion
 import YangMills.DualBook.InfiniteHorizon
 import YangMills.DualBook.ClusterNorm
 import YangMills.DualBook.MassGap
+import YangMills.OpenAIFactor.AssumptionDock
