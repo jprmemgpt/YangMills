@@ -244,3 +244,4 @@ import YangMills.DualBook.ClusterNorm
 import YangMills.DualBook.MassGap
 import YangMills.OpenAIFactor.AssumptionDock
 import YangMills.DualBook.WardTakahashi
+import YangMills.DualBook.SchwingerLift
