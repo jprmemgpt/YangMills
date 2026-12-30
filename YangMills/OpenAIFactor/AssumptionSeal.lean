@@ -148,7 +148,7 @@ private def d432s_e6_a8 : DockEntry :=
    DockStatus.certifiableByUs⟩
 
 private def d432s_e7_provenance : DockEntry :=
-  ⟨"provenance and licensing (leanprover/lean4 v4.32.0; Mathlib 81a5d257; Comparator 07bc4ea4; Apache-2.0 with NOTICE)",
+  ⟨"provenance and licensing (Repo: leanprover/lean4 v4.37.0-rc1, Mathlib 31ce06ea; Comparator 07bc4ea4: lean4 v4.32.0, Mathlib 81a5d257; Apache-2.0 with NOTICE)",
    "sealed certifier: the vault provenance cards (E7 banked 2026-12-18; NOTICE honored in the R420 module header)",
    DockStatus.certifiableByUs⟩
 
@@ -242,7 +242,7 @@ private def d438_e6_a8 : DockEntry :=
    DockStatus.certifiableByUs⟩
 
 private def d438_e7_provenance : DockEntry :=
-  ⟨"provenance and licensing (leanprover/lean4 v4.32.0; Mathlib 81a5d257; Comparator 07bc4ea4; Apache-2.0 with NOTICE)",
+  ⟨"provenance and licensing (Repo: leanprover/lean4 v4.37.0-rc1, Mathlib 31ce06ea; Comparator 07bc4ea4: lean4 v4.32.0, Mathlib 81a5d257; Apache-2.0 with NOTICE)",
    "sealed certifier: the vault provenance cards (E7 banked 2026-12-18; NOTICE honored in the R420 module header)",
    DockStatus.certifiableByUs⟩
 
