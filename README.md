@@ -4,7 +4,7 @@
 
 **The Law:** $\mathcal{L} = -\frac{1}{4}\mathrm{Tr}(F_{\mu\nu}F^{\mu\nu})$ — the gauge field counterpart to Einstein's equation.  
 **The Verdict:** $\mathrm{spec}(H) \subset \{0\} \cup [\Delta, \infty)$, $\Delta > 0$ — the 4D mass gap that must emerge.  
-**The Route:** 254 Lean 4 modules machine-checking the path between them, zero `sorry`, zero added axioms, 17 certifiable assumptions docked. Blueprint, not a Clay crossing.
+**The Route:** 252 `FullComposite` Lean 4 modules machine-checking the path between them, zero `sorry`, zero added axioms, 17 certifiable assumptions docked. Blueprint, not a Clay crossing.
 
 ## Provenance
 
@@ -39,7 +39,7 @@ The tag points at a theorem that cannot rot.
 
 ## What is proven
 
-- **254 Lean 4 modules** building green against Mathlib, **zero `sorry`**, and **zero added axioms** — every theorem rests on Lean 4's standard foundation only (`propext`, `Classical.choice`, `Quot.sound`), verified line by line by the notary.
+- **252 `FullComposite` Lean 4 modules** building green against Mathlib, **zero `sorry`**, and **zero added axioms** — every theorem rests on Lean 4's standard foundation only (`propext`, `Classical.choice`, `Quot.sound`), verified line by line by the notary.
 - The **v1.0.0 composite blueprint**, 50/50 steps, sealed and standing (`YangMills.Tag.r435_blueprint_standing`).
 - The **A6 Ward identity arc**, closed in three stones: the discrete stress-energy and the exact per-scale Ward-Takahashi identity (`R436`), the reflection-positive book and the continuum-limit Ward identity bound (`R437`), and the assumption-seal re-grade (`R438`, `fd1bafd`).
 - The **Phase 5 assumption dock**: 17/17 certifiable, 0 needsWork (`YangMills.OpenAIFactor.AssumptionSeal`, `r438_dock_census`).

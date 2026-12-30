@@ -246,3 +246,7 @@ import YangMills.OpenAIFactor.AssumptionDock
 import YangMills.DualBook.WardTakahashi
 import YangMills.DualBook.SchwingerLift
 import YangMills.OpenAIFactor.AssumptionSeal
+import YangMills.DualBook.SUReflectionPositivity
+import YangMills.DualBook.SUOSPreHilbert
+import YangMills.DualBook.SUTransferMatrix
+import YangMills.DualBook.SUOSHilbert
