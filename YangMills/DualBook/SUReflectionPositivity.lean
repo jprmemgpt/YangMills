@@ -1000,7 +1000,6 @@ theorem suReflect_glueCfg_pos {M N : ℕ} [NeZero (2 * M)] (z₁ z₂ : HalfCfg 
 
 private def suIdxEquiv (M : ℕ) [NeZero (2 * M)] :
     ({e : Edge (2 * M) // isPosEdge M e} ⊕ ({e : Edge (2 * M) // isPosEdge M e} ⊕ {e : Edge (2 * M) // isCrossEdge M e})) ≃ Edge (2 * M) :=
-
   { toFun := fun s =>
       match s with
       | Sum.inl e => e.1
@@ -1063,6 +1062,7 @@ private noncomputable def suTripleEquiv (M N : ℕ) [NeZero (2 * M)] :
   exact eSum.trans invMid
 
 set_option maxHeartbeats 800000 in
+-- 9dbf3a2 whnf cure
 private theorem measurePreserving_suTripleEquiv (M N : ℕ) [NeZero (2 * M)] :
     MeasureTheory.MeasurePreserving (suTripleEquiv M N) (suHaarProd (2 * M) N)
       ((Measure.pi fun _ : {e : Edge (2 * M) // isPosEdge M e} => sunHaar N).prod
@@ -1190,6 +1190,7 @@ private theorem suTripleEquiv_symm_eq (M N : ℕ) [NeZero (2 * M)]
     simp only [suOfTriple, hnotpos, e.2, ↓reduceDIte]
 
 set_option maxHeartbeats 800000 in
+-- 9dbf3a2 whnf cure
 private theorem suHaarProd_integral_step1 {M N : ℕ} [NeZero (2 * M)]
     (Φ : SUCfg (2 * M) N → ℝ) :
     ∫ U, Φ U ∂(suHaarProd (2 * M) N) =
@@ -1206,6 +1207,7 @@ private theorem suHaarProd_integral_step1 {M N : ℕ} [NeZero (2 * M)]
   exact this.symm
 
 set_option maxHeartbeats 800000 in
+-- 9dbf3a2 whnf cure
 private theorem suHaarProd_integral_step2 {M N : ℕ} [NeZero (2 * M)]
     (Φ : SUCfg (2 * M) N → ℝ) (hΦ : Continuous Φ) :
     ∫ t : ({e : Edge (2 * M) // isPosEdge M e} → SUN N) ×
