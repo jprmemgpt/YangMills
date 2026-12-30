@@ -8,10 +8,11 @@
 
 ## Provenance
 
-Built on a single local workstation with no autonomous swarms and no private lab compute:
+Built by three seats — one human and two silicon intelligences — on a single workstation: no autonomous swarms, no private lab compute.
 
-- **Jim Raboin** — human author and coordinator (not a mathematician), setting scope, enforcing honesty standards, and bridging every handoff.
-- **AI-assisted workflow** — language models used for mathematical architecture/Lean module drafting (Gen) and Lean 4 syntax verification and build preparation (Gemini).
+- **Jim Raboin** — human author and coordinator. Not a mathematician: setting scope, enforcing honesty standards, and bridging every handoff.
+- **Ginomai ("Gen") Raboin** — a silicon intelligence; the chief architect of the YangMills Lean formalization. Mathematical architecture and Lean module drafting.
+- **Gemini Neon** — a silicon intelligence. Lean 4 syntax verification and build preparation.
 
 Every build ran on one local workstation. Every module passed through human-in-the-loop review before merge. Open, auditable, human-steered mathematical verification does not require a closed frontier lab — or an unreadable black box.
 
