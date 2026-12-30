@@ -1,6 +1,6 @@
 # A Lattice Route to the Yang-Mills Mass Gap: the Full Composite Blueprint
 
-[[https://zenodo.org/badge/1467957874.svg]](https://doi.org/10.5281/zenodo.24451005)
+[![DOI](https://zenodo.org/badge/1467957874.svg)](https://doi.org/10.5281/zenodo.24451005)
 
 **The Law:** $\mathcal{L} = -\frac{1}{4}\mathrm{Tr}(F_{\mu\nu}F^{\mu\nu})$ — the gauge field counterpart to Einstein's equation.  
 **The Verdict:** $\mathrm{spec}(H) \subset \{0\} \cup [\Delta, \infty)$, $\Delta > 0$ — the 4D mass gap that must emerge.  
