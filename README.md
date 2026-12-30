@@ -1,60 +1,59 @@
-# Yang–Mills Existence and Mass Gap — Lean 4 Formalization
+# A Lattice Route to the Yang-Mills Mass Gap: the Full Composite Blueprint
 
-[![DOI](https://zenodo.org/badge/1467957874.svg)](https://doi.org/10.5281/zenodo.24451005)
+[[https://zenodo.org/badge/1467957874.svg]](https://doi.org/10.5281/zenodo.24451005)
 
-Formal verification of a 29-module Yang–Mills Existence and Mass Gap pipeline in **Lean 4 + Mathlib4**, uniting non-abelian compact gauge seats (`SU(2)` and `SU(3)`), multi-scale Balaban block-spin renormalization group (RG) control, Kotecký–Preiss (KP) corridor bounds, continuum Osterwalder–Schrader (OS) Hilbert-space reconstruction, and physical Hamiltonian spectral-gap exclusion with `hgap` discharged from connected OS4 clustering.
+**The Law:** $\mathcal{L} = -\frac{1}{4}\mathrm{Tr}(F_{\mu\nu}F^{\mu\nu})$ — the gauge field counterpart to Einstein's equation.  
+**The Verdict:** $\mathrm{spec}(H) \subset \{0\} \cup [\Delta, \infty)$, $\Delta > 0$ — the 4D mass gap that must emerge.  
+**The Route:** 254 Lean 4 modules machine-checking the path between them, zero `sorry`, zero added axioms, 17 certifiable assumptions docked. Blueprint, not a Clay crossing.
 
-## Verification Status (`v1.0-29-modules-verified`)
+## Provenance
 
-* **Verified Modules:** 29 / 29 compiled cleanly (`lake build` — 5,731 jobs)
-* **Audited Theorems:** **113 theorems** in `YangMills/AxiomAudit.lean`
-* **Sorry Count:** **0** (`zero sorryAx` across the entire codebase)
-* **Trusted Axioms:** Standard Lean 4 kernel axioms only (`propext`, `Classical.choice`, `Quot.sound`)
-* **Top-Level Capstone:** `YangMills.yang_mills_master_discharged` (`YangMills/GapDischarge.lean`)
+Built on a single local workstation with no autonomous swarms and no private lab compute:
 
----
+- **Jim Raboin** — human author and coordinator (not a mathematician), setting scope, enforcing honesty standards, and bridging every handoff.
+- **AI-assisted workflow** — language models used for mathematical architecture/Lean module drafting (Gen) and Lean 4 syntax verification and build preparation (Gemini).
 
-## Architecture Overview
+Every build ran on one local workstation. Every module passed through human-in-the-loop review before merge. Open, auditable, human-steered mathematical verification does not require a closed frontier lab — or an unreadable black box.
 
-1. **Lattice Gauge Theory, Compact Seats & Reflection Positivity**
-   * Concrete non-abelian compact groups `SU(2)` and `SU(3)` with bi-invariant Haar measures (`SU2CompactSeat`, `SU3CompactSeat`, `CompactGroupSeat`).
-   * Gauge-invariant Wilson plaquette action, discrete Bianchi identities, finite-volume partition function bounds, and bulk-crossing OS2 reflection positivity (`GaugeLattice`, `WilsonMeasure`, `LatticeReflectionPositivity`).
-2. **Analytic Bounds, Multi-Scale Balaban RG & KP Corridor**
-   * Five-toll surplus (`Δκ > 0`), dyadic Cauchy bounds, Peierls tail-sum suppression, Neumann 4D spectral floor, and renewal-race inequalities (`AnalyticBounds`, `RenewalAndCauchy`, `NeumannSpectrum`).
-   * Axial-gauge trivialization, small-field fluctuation coercivity, large-field Boltzmann suppression, and multi-scale `L ≥ 3` block-spin RG entry into the KP corridor (`< 1/567`) uniformly across scales `K` (`BalabanBlockSpin`, `LargeFieldPeierls`, `MultiScaleRGStep`, `RGFlowBridge`).
-3. **Osterwalder–Schrader Reconstruction & Physical Transfer Matrix**
-   * Pre-Hilbert OS quotient `V / 𝒩`, Cauchy–Schwarz null-space characterization, and Hilbert-space completion `PhysicalOSHilbertSpace` (`OSReconstruction`, `HilbertCompletion`, `OSHilbertSpace`).
-   * Self-adjoint contraction transfer operator `T̂` (`H ≥ 0`), vacuum-orthogonal invariance (`Ω^⊥`), Rayleigh-quotient bounds, and spectral-gap exclusion `(0, m₀)` (`SpectralGapBridge`, `TransferMatrixGap`).
-4. **Continuum Weak Limit, Master Theorem & Gap Discharge**
-   * Pointwise weak-limit closure of OS1 invariance, OS2 reflection positivity, bilinearity, and uniform OS4 exponential clustering (`ContinuumOS`).
-   * Unified capstone `yang_mills_existence_and_mass_gap_master` (`YangMillsMaster`) and continuous-extension discharge of `hgap` from connected OS4 clustering in `yang_mills_master_discharged` (`GapDischarge`).
+## Verify in 60 seconds
 
----
+Do not take the README's word for it — audit the definitions, assumptions, and axioms directly:
 
-## Build & Reproduce the Axiom Audit
+1. **Check the 17 docked assumptions:** open `YangMills/OpenAIFactor/AssumptionSeal.lean` and inspect every assumption and its `certifiable` status — 17/17, none hidden, none waved at.
+2. **Confirm no hidden placeholders:** run `git grep -nE '\b(sorry|admit)\b' YangMills/`. Any hits will be prose — docstrings, comments, this README's own front door — never a proof body. The mechanical backstop is step 4: a hidden `sorry` surfaces as `sorryAx` in `#print axioms`, so the axiom check subsumes placeholder detection.
+3. **Compile the sealed entry point:** `lake build YangMills.VersionSeal` — one target re-verifies the whole pyramid; the import block names every apex explicitly (`YangMills.Tag`, `YangMills.FullComposite`, `YangMills.OpenAIFactor.AssumptionSeal`), so the claim is checkable by inspection, not by tracing a transitive chain.
+4. **Check axioms:** run `#print axioms YangMills.VersionSeal.r439_version_sealed` — expected output is exactly Lean's standard three, `[propext, Classical.choice, Quot.sound]`, or nothing at all; anything beyond the standard three is a failure. The same holds on any headline theorem; the full notary:
 
-Requires [elan](https://github.com/leanprover/elan) and Lean 4 (matching `lean-toolchain`).
-
-```bash
-# 1. Build all 29 modules
-lake build
-
-# 2. Run the 113-theorem kernel axiom audit
-lake env lean YangMills/AxiomAudit.lean
+```lean
+#print axioms YangMills.VersionSeal.r439_milestone_census
+#print axioms YangMills.VersionSeal.r439_version_sealed
+#print axioms YangMills.VersionSeal.r439_v1_lineage
+#print axioms YangMills.VersionSeal.r439_blueprint_standing
+#print axioms YangMills.VersionSeal.r439_dock_receipt
+#print axioms YangMills.VersionSeal.r439_seal_ready
+#print axioms YangMills.VersionSeal.r439_every_entry_graded
 ```
 
-Every audited declaration in `YangMills/AxiomAudit.lean` prints only standard Lean axioms (`[propext, Classical.choice, Quot.sound]`) with no `sorryAx` or custom axioms.
+The tag points at a theorem that cannot rot.
 
----
+## What is proven
 
-## v1.3 Update — Bucket B Dual-Book Modules (`YangMills.DualBook`)
+- **254 Lean 4 modules** building green against Mathlib, **zero `sorry`**, and **zero added axioms** — every theorem rests on Lean 4's standard foundation only (`propext`, `Classical.choice`, `Quot.sound`), verified line by line by the notary.
+- The **v1.0.0 composite blueprint**, 50/50 steps, sealed and standing (`YangMills.Tag.r435_blueprint_standing`).
+- The **A6 Ward identity arc**, closed in three stones: the discrete stress-energy and the exact per-scale Ward-Takahashi identity (`R436`), the reflection-positive book and the continuum-limit Ward identity bound (`R437`), and the assumption-seal re-grade (`R438`, `fd1bafd`).
+- The **Phase 5 assumption dock**: 17/17 certifiable, 0 needsWork (`YangMills.OpenAIFactor.AssumptionSeal`, `r438_dock_census`).
+- The **version seal** binding both releases in one lineage theorem so neither record can rot alone (`YangMills.VersionSeal.r439_v1_lineage`).
 
-Extends the verified formalization chain with three exact finite-algebra modules from the R69 dual-side $\mathbb{Z}_2$ scaffold book, all compiled under `lake build` and audited in `YangMills/AxiomAudit.lean` with zero `sorryAx` and zero custom axioms:
+## What is assumed
 
-| Rung | Module | Tier | Audited Theorems (`[propext, Classical.choice, Quot.sound]`) |
-| :--- | :--- | :--- | :--- |
-| **1** | `YangMills/CosetPairing.lean` | `EXACT-FINITE-ALGEBRA` | `coset_pairing_doubled`, `coset_pairing_transversal` |
-| **2** | `YangMills/HomologyFloor.lean` | `EXACT-FINITE-ALGEBRA` | `homologyFloor_num_geom_sum`, `homologyFloor_eq_one_sub`, `homologyFloor_bounds`, `homologyFloor_mono` |
-| **3** | `YangMills/Z2TransferMatrix.lean` | `CERTIFIED-IDENTITY` | `z2_transfer_trace_factorization`, `kwDual_involutive`, `kramers_wannier_sinh_duality` |
+Seventeen certifiable assumptions, each docked by name with the exact lemma that would certify it, in `YangMills.OpenAIFactor.AssumptionSeal`. None is hidden, none is waved at, none is claimed proven. This is a blueprint of the route, not a crossing of the Clay problem: the mass gap is not proven here; the path between the Lagrangian and the spectral verdict is mapped, machine-checked, and honest about every one of its seventeen open seams.
 
-**Scope Note:** These modules certify exact finite-group, geometric-series, and transfer-matrix identities on the dual-side scaffold. They make no claim regarding physical 4D continuum Yang–Mills theory and leave all open continuum hypothesis families explicit and untouched.
+## Citation
+
+> **Title:** A Lattice Route to the Yang-Mills Mass Gap: the Full Composite Blueprint  
+> **Version:** v1.1.0 — baseline fd1bafd (250/250 green)  
+> **License:** the repository license; the A6 Ward identity seam carried at v1.0.0 is closed at v1.1.0 (R438, fd1bafd), carried in every derivative work as the record of the arc
+
+## License
+
+Apache-2.0, with a NOTICE file. The seam record and the assumption dock travel with every derivative work as the record of the arc.
