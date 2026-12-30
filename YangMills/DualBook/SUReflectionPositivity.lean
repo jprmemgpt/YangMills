@@ -1328,4 +1328,408 @@ theorem suHaarProd_integral_eq_halfHaar_prod {M N : ℕ} [NeZero (2 * M)]
   (suHaarProd_integral_step1 Φ).trans
     ((suHaarProd_integral_step2 Φ hΦ).trans (suHaarProd_integral_step3 Φ hΦ))
 
+/-! ### Step B: Crossing-plaquette factorization and Osterwalder–Schrader reflection positivity -/
+
+private theorem sun_mul_val {N : ℕ} (a b : SUN N) :
+    (a * b).val.val = a.val.val * b.val.val := rfl
+
+private theorem continuous_suReflect {L N : ℕ} :
+    Continuous (suReflect (L := L) (N := N)) := by
+  refine continuous_pi fun e => ?_
+  unfold suReflect
+  split_ifs
+  · exact continuous_inv.comp (continuous_apply _)
+  · exact continuous_apply _
+
+private theorem continuous_suPlaqTerm {L N : ℕ} [NeZero L]
+    (x : Fin 4 → ZMod L) (p : Fin 4 × Fin 4) :
+    Continuous (fun U : SUCfg L N => suPlaqTerm U x p) := by
+  unfold suPlaqTerm NonabelianWilson.plaq
+  have hU : ∀ y μ, Continuous (fun U : SUCfg L N => (suToLinks U).1 y μ) := fun y μ =>
+    (continuous_apply μ).comp ((continuous_apply y).comp (continuous_fst.comp suToLinks_continuous))
+  have hUinv : ∀ y μ, Continuous (fun U : SUCfg L N => (suToLinks U).2 y μ) := fun y μ =>
+    (continuous_apply μ).comp ((continuous_apply y).comp (continuous_snd.comp suToLinks_continuous))
+  have hprod : Continuous (fun U : SUCfg L N =>
+      (suToLinks U).1 x p.1 * (suToLinks U).1 (NonabelianWilson.shift x p.1) p.2 *
+      (suToLinks U).2 (NonabelianWilson.shift x p.2) p.1 * (suToLinks U).2 x p.2) :=
+    (((hU _ _).mul (hU _ _)).mul (hUinv _ _)).mul (hUinv _ _)
+  refine continuous_const.sub ?_
+  have htr : (fun U : SUCfg L N =>
+      ((suToLinks U).1 x p.1 * (suToLinks U).1 (NonabelianWilson.shift x p.1) p.2 *
+       (suToLinks U).2 (NonabelianWilson.shift x p.2) p.1 * (suToLinks U).2 x p.2).trace.re) =
+      fun U : SUCfg L N => ∑ i : Fin N,
+        (((suToLinks U).1 x p.1 * (suToLinks U).1 (NonabelianWilson.shift x p.1) p.2 *
+          (suToLinks U).2 (NonabelianWilson.shift x p.2) p.1 * (suToLinks U).2 x p.2) i i).re := by
+    ext U; simp [Matrix.trace, Matrix.diag, Complex.re_sum]
+  rw [htr]
+  refine continuous_finset_sum_aux Finset.univ
+    (fun i (U : SUCfg L N) =>
+      (((suToLinks U).1 x p.1 * (suToLinks U).1 (NonabelianWilson.shift x p.1) p.2 *
+        (suToLinks U).2 (NonabelianWilson.shift x p.2) p.1 * (suToLinks U).2 x p.2) i i).re)
+    fun i _ => Complex.continuous_re.comp
+      ((continuous_apply i).comp ((continuous_apply i).comp hprod))
+
+theorem continuous_suActionPlus {M N : ℕ} [NeZero (2 * M)] (β : ℝ) :
+    Continuous (suActionPlus (M := M) (N := N) β) := by
+  unfold suActionPlus
+  refine continuous_const.mul
+    (continuous_finset_sum_aux NonabelianWilson.planes
+      (fun p (U : SUCfg (2 * M) N) =>
+        ∑ x : Fin 4 → ZMod (2 * M), if isPosPlaq M x p then suPlaqTerm U x p else 0)
+      fun p _ =>
+        continuous_finset_sum_aux Finset.univ
+          (fun x (U : SUCfg (2 * M) N) => if isPosPlaq M x p then suPlaqTerm U x p else 0)
+          fun x _ => ?_)
+  by_cases hpos : isPosPlaq M x p
+  · simp only [hpos, ↓reduceIte]
+    exact continuous_suPlaqTerm x p
+  · simp only [hpos, ↓reduceIte]
+    exact continuous_const
+
+/-- Finite set of all reflection-plane crossing plaquettes `(p, x)` on `L = 2 * M`. -/
+private def crossPlaqFinset (M : ℕ) [NeZero (2 * M)] :
+    Finset ((Fin 4 × Fin 4) × (Fin 4 → ZMod (2 * M))) :=
+  (NonabelianWilson.planes ×ˢ Finset.univ).filter (fun px => isCrossPlaq M px.2 px.1)
+
+private abbrev CrossPlaqIdx (M : ℕ) [NeZero (2 * M)] := ↥(crossPlaqFinset M)
+
+/-- Single-half `SU(N)` matrix factor `A_q(z)` for a crossing plaquette `q = ((0, ν), x)`. -/
+private def crossPlaqMat {M N : ℕ} [NeZero (2 * M)]
+    (q : CrossPlaqIdx M) (z : HalfCfg M N) : SUN N :=
+  let ν := q.val.1.2
+  let x := q.val.2
+  have hmem := Finset.mem_filter.mp q.property
+  have hplanes : q.val.1 ∈ NonabelianWilson.planes := (Finset.mem_product.mp hmem.1).1
+  have hcross : isCrossPlaq M x q.val.1 := hmem.2
+  have hMpos : 0 < M := by have := NeZero.pos (2 * M); omega
+  have hν : ν ≠ 0 := by
+    have hlt : q.val.1.1 < ν := (Finset.mem_filter.mp hplanes).2
+    intro h0; rw [h0] at hlt; exact Fin.not_lt_zero _ hlt
+  have he1 : isCrossEdge M (x, 0) := ⟨rfl, hcross.2⟩
+  have he3 : isCrossEdge M (NonabelianWilson.shift x ν, 0) := by
+    refine ⟨rfl, ?_⟩
+    have h0 : NonabelianWilson.shift x ν 0 = x 0 := by
+      simp [NonabelianWilson.shift, hν.symm]
+    dsimp only; rw [h0]; exact hcross.2
+  if hM : (x 0).val + 1 = M then
+    have he4 : isPosEdge M (x, ν) := by
+      simp only [isPosEdge, hν, ↓reduceIte]; omega
+    (z.2 ⟨(x, 0), he1⟩)⁻¹ * z.1 ⟨(x, ν), he4⟩ * z.2 ⟨(NonabelianWilson.shift x ν, 0), he3⟩
+  else
+    have hx2M : (x 0).val + 1 = 2 * M := by
+      rcases hcross.2 with h | h
+      · exact absurd h hM
+      · exact h
+    have he2 : isPosEdge M (NonabelianWilson.shift x 0, ν) := by
+      have : Fact (1 < 2 * M) := ⟨by omega⟩
+      have hx0 : NonabelianWilson.shift x 0 0 = 0 := by
+        apply ZMod.val_injective
+        simp only [NonabelianWilson.shift, ↓reduceIte]
+        rw [ZMod.val_add, ZMod.val_one (2 * M), hx2M, Nat.mod_self, ZMod.val_zero]
+      simp only [isPosEdge, hν, ↓reduceIte, hx0, ZMod.val_zero]
+      exact hMpos
+    (z.2 ⟨(x, 0), he1⟩)⁻¹ * z.1 ⟨(NonabelianWilson.shift x 0, ν), he2⟩ *
+      z.2 ⟨(NonabelianWilson.shift x ν, 0), he3⟩
+
+private theorem continuous_crossPlaqMat {M N : ℕ} [NeZero (2 * M)] (q : CrossPlaqIdx M) :
+    Continuous (crossPlaqMat (N := N) q) := by
+  unfold crossPlaqMat
+  dsimp only
+  by_cases hM : (q.val.2 0).val + 1 = M
+  · simp only [hM, ↓reduceDIte]
+    refine Continuous.mul (Continuous.mul ?_ ?_) ?_
+    · exact continuous_inv.comp ((continuous_apply _).comp continuous_snd)
+    · exact (continuous_apply _).comp continuous_fst
+    · exact (continuous_apply _).comp continuous_snd
+  · simp only [hM, ↓reduceDIte]
+    refine Continuous.mul (Continuous.mul ?_ ?_) ?_
+    · exact continuous_inv.comp ((continuous_apply _).comp continuous_snd)
+    · exact (continuous_apply _).comp continuous_fst
+    · exact (continuous_apply _).comp continuous_snd
+
+/-- Real/imaginary matrix entry feature `φ_α(z)` extracted from `crossPlaqMat`. -/
+private def crossPlaqPhi {M N : ℕ} [NeZero (2 * M)]
+    (α : CrossPlaqIdx M × (Fin N × Fin N × Bool)) (z : HalfCfg M N) : ℝ :=
+  if α.2.2.2 then ((crossPlaqMat α.1 z).val.val α.2.1 α.2.2.1).re
+  else ((crossPlaqMat α.1 z).val.val α.2.1 α.2.2.1).im
+
+private theorem continuous_crossPlaqPhi {M N : ℕ} [NeZero (2 * M)]
+    (α : CrossPlaqIdx M × (Fin N × Fin N × Bool)) :
+    Continuous (crossPlaqPhi (N := N) α) := by
+  have hmat : Continuous (fun z : HalfCfg M N => (crossPlaqMat α.1 z).val.val) :=
+    continuous_subtypeVal.comp (continuous_subtypeVal.comp (continuous_crossPlaqMat α.1))
+  have hentry : Continuous (fun z : HalfCfg M N => (crossPlaqMat α.1 z).val.val α.2.1 α.2.2.1) :=
+    (continuous_apply α.2.2.1).comp ((continuous_apply α.2.1).comp hmat)
+  rcases α with ⟨q, i, j, b⟩
+  cases b
+  · exact Complex.continuous_im.comp hentry
+  · exact Complex.continuous_re.comp hentry
+
+/-- Every crossing plaquette trace on `glueCfg z₁ z₂` factors as `Re Tr(A_q(z₁) * A_q(z₂)ᴴ)`. -/
+private theorem crossPlaq_trace_glueCfg {M N : ℕ} [NeZero (2 * M)]
+    (q : CrossPlaqIdx M) (z₁ z₂ : HalfCfg M N) :
+    (NonabelianWilson.plaq (suToLinks (glueCfg z₁ z₂)).1 (suToLinks (glueCfg z₁ z₂)).2
+        q.val.2 q.val.1.1 q.val.1.2).trace.re =
+      ((crossPlaqMat q z₁).val.val * ((crossPlaqMat q z₂).val.val)ᴴ).trace.re := by
+  rcases q with ⟨⟨⟨μ, ν⟩, x⟩, hq⟩
+  have hmem := Finset.mem_filter.mp hq
+  have hplanes : (μ, ν) ∈ NonabelianWilson.planes := (Finset.mem_product.mp hmem.1).1
+  have hcross : isCrossPlaq M x (μ, ν) := hmem.2
+  have hμ0 : μ = 0 := hcross.1
+  subst hμ0
+  have hMpos : 0 < M := by have := NeZero.pos (2 * M); omega
+  have : Fact (1 < 2 * M) := ⟨by omega⟩
+  have hν : ν ≠ 0 := by
+    have hlt : (0 : Fin 4) < ν := (Finset.mem_filter.mp hplanes).2
+    intro h0; rw [h0] at hlt; exact Fin.not_lt_zero _ hlt
+  have hshiftν0 : NonabelianWilson.shift x ν 0 = x 0 := by
+    simp [NonabelianWilson.shift, hν.symm]
+  have he1 : isCrossEdge M (x, 0) := ⟨rfl, hcross.2⟩
+  have he3 : isCrossEdge M (NonabelianWilson.shift x ν, 0) := by
+    refine ⟨rfl, ?_⟩; dsimp only; rw [hshiftν0]; exact hcross.2
+  have hnotpos1 : ¬ isPosEdge M (x, 0) := by
+    simp only [isPosEdge, ↓reduceIte]; rcases hcross.2 with h | h <;> omega
+  have hnotpos3 : ¬ isPosEdge M (NonabelianWilson.shift x ν, 0) := by
+    simp only [isPosEdge, ↓reduceIte, hshiftν0]; rcases hcross.2 with h | h <;> omega
+  by_cases hM : (x 0).val + 1 = M
+  · -- Case 1: t = M - 1
+    have he4 : isPosEdge M (x, ν) := by simp only [isPosEdge, hν, ↓reduceIte]; omega
+    have hshift0_val : (NonabelianWilson.shift x 0 0).val = M := by
+      simp only [NonabelianWilson.shift, ↓reduceIte]
+      rw [ZMod.val_add, ZMod.val_one (2 * M), hM, Nat.mod_eq_of_lt (by omega)]
+    have hnotpos2 : ¬ isPosEdge M (NonabelianWilson.shift x 0, ν) := by
+      simp only [isPosEdge, hν, ↓reduceIte, hshift0_val]; omega
+    have hnotcross2 : ¬ isCrossEdge M (NonabelianWilson.shift x 0, ν) := by
+      simp only [isCrossEdge, hν, false_and, not_false_eq_true]
+    have hx0_cast : x 0 + 1 = (M : ZMod (2 * M)) := by
+      apply ZMod.val_injective
+      rw [ZMod.val_add, ZMod.val_one (2 * M), hM, ZMod.val_natCast,
+        Nat.mod_eq_of_lt (by omega : M < 2 * M)]
+    have h2M : (M : ZMod (2 * M)) + (M : ZMod (2 * M)) = 0 := by
+      rw [← Nat.cast_add, show M + M = 2 * M by omega, ZMod.natCast_self]
+    have href2 : reflectEdge (NonabelianWilson.shift x 0, ν) = (x, ν) := by
+      simp only [reflectEdge, hν, ↓reduceIte, Prod.mk.injEq, and_true]
+      ext β
+      by_cases hβ : β = 0
+      · subst hβ
+        simp only [reflectSite, NonabelianWilson.shift, Function.update_self, ↓reduceIte]
+        linear_combination -2 * hx0_cast - h2M
+      · simp [reflectSite, NonabelianWilson.shift, hβ]
+    have hs1 : crossSign M ⟨(x, 0), he1⟩ = true := by simp [crossSign, hM]
+    have hs3 : crossSign M ⟨(NonabelianWilson.shift x ν, 0), he3⟩ = true := by
+      simp [crossSign, hshiftν0, hM]
+    have hg1 : glueCfg z₁ z₂ (x, 0) = z₁.2 ⟨(x, 0), he1⟩ * (z₂.2 ⟨(x, 0), he1⟩)⁻¹ := by
+      simp only [glueCfg, hnotpos1, he1, ↓reduceDIte, hs1, ↓reduceIte]
+    have hg3 : glueCfg z₁ z₂ (NonabelianWilson.shift x ν, 0) =
+        z₁.2 ⟨(NonabelianWilson.shift x ν, 0), he3⟩ *
+        (z₂.2 ⟨(NonabelianWilson.shift x ν, 0), he3⟩)⁻¹ := by
+      simp only [glueCfg, hnotpos3, he3, ↓reduceDIte, hs3, ↓reduceIte]
+    have hg4 : glueCfg z₁ z₂ (x, ν) = z₁.1 ⟨(x, ν), he4⟩ := glueCfg_pos z₁ z₂ he4
+    have hg2 : glueCfg z₁ z₂ (NonabelianWilson.shift x 0, ν) = z₂.1 ⟨(x, ν), he4⟩ := by
+      simp only [glueCfg, hnotpos2, hnotcross2, ↓reduceDIte, hν, ↓reduceIte]
+      exact congrArg z₂.1 (Subtype.ext href2)
+    let u₁ := z₁.2 ⟨(x, 0), he1⟩
+    let v₁ := z₂.2 ⟨(x, 0), he1⟩
+    let u₃ := z₁.2 ⟨(NonabelianWilson.shift x ν, 0), he3⟩
+    let v₃ := z₂.2 ⟨(NonabelianWilson.shift x ν, 0), he3⟩
+    let U₀ := z₁.1 ⟨(x, ν), he4⟩
+    let V₀ := z₂.1 ⟨(x, ν), he4⟩
+    have hA1 : crossPlaqMat ⟨((0, ν), x), hq⟩ z₁ = u₁⁻¹ * U₀ * u₃ := by
+      simp only [crossPlaqMat, hM, ↓reduceDIte, u₁, u₃, U₀]
+    have hA2 : crossPlaqMat ⟨((0, ν), x), hq⟩ z₂ = v₁⁻¹ * V₀ * v₃ := by
+      simp only [crossPlaqMat, hM, ↓reduceDIte, v₁, v₃, V₀]
+    have hL : NonabelianWilson.plaq (suToLinks (glueCfg z₁ z₂)).1
+        (suToLinks (glueCfg z₁ z₂)).2 x 0 ν =
+        u₁.val.val *
+          ((v₁⁻¹).val.val * V₀.val.val * v₃.val.val * (u₃⁻¹).val.val * (U₀⁻¹).val.val) := by
+      simp only [NonabelianWilson.plaq, suToLinks, hg1, hg2, hg3, hg4,
+        _root_.mul_inv_rev, inv_inv, sun_mul_val, Matrix.mul_assoc, u₁, v₁, u₃, v₃, U₀, V₀]
+    have hconj1 : ((u₁⁻¹ * U₀ * u₃).val.val)ᴴ = (u₃⁻¹).val.val * (U₀⁻¹).val.val * u₁.val.val := by
+      simp only [sun_mul_val, Matrix.conjTranspose_mul, ← sun_inv_val_eq_conjTranspose,
+        inv_inv, Matrix.mul_assoc]
+    have hR : ((v₁⁻¹ * V₀ * v₃).val.val * ((u₁⁻¹ * U₀ * u₃).val.val)ᴴ).trace.re =
+        ((u₁⁻¹ * U₀ * u₃).val.val * ((v₁⁻¹ * V₀ * v₃).val.val)ᴴ).trace.re := by
+      rw [← trace_conjTranspose_re ((v₁⁻¹ * V₀ * v₃).val.val * ((u₁⁻¹ * U₀ * u₃).val.val)ᴴ),
+        Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose]
+    rw [hA1, hA2, hL, Matrix.trace_mul_comm u₁.val.val, ← hR, hconj1]
+    simp only [sun_mul_val, Matrix.mul_assoc]
+  · -- Case 2: t = 2M - 1
+    have hx2M : (x 0).val + 1 = 2 * M := by
+      rcases hcross.2 with h | h
+      · exact absurd h hM
+      · exact h
+    have hx0_zero : x 0 + 1 = 0 := by
+      apply ZMod.val_injective
+      rw [ZMod.val_add, ZMod.val_one (2 * M), hx2M, Nat.mod_self, ZMod.val_zero]
+    have hshift0_zero : NonabelianWilson.shift x 0 0 = 0 := by
+      simp only [NonabelianWilson.shift, ↓reduceIte, hx0_zero]
+    have he2 : isPosEdge M (NonabelianWilson.shift x 0, ν) := by
+      simp only [isPosEdge, hν, ↓reduceIte, hshift0_zero, ZMod.val_zero]; exact hMpos
+    have hnotpos4 : ¬ isPosEdge M (x, ν) := by
+      simp only [isPosEdge, hν, ↓reduceIte]; omega
+    have hnotcross4 : ¬ isCrossEdge M (x, ν) := by
+      simp only [isCrossEdge, hν, false_and, not_false_eq_true]
+    have href4 : reflectEdge (x, ν) = (NonabelianWilson.shift x 0, ν) := by
+      simp only [reflectEdge, hν, ↓reduceIte, Prod.mk.injEq, and_true]
+      ext β
+      by_cases hβ : β = 0
+      · subst hβ
+        simp only [reflectSite, NonabelianWilson.shift, Function.update_self, ↓reduceIte]
+        linear_combination -2 * hx0_zero
+      · simp [reflectSite, NonabelianWilson.shift, hβ]
+    have hs1 : crossSign M ⟨(x, 0), he1⟩ = false := by simp [crossSign, hM]
+    have hs3 : crossSign M ⟨(NonabelianWilson.shift x ν, 0), he3⟩ = false := by
+      simp [crossSign, hshiftν0, hM]
+    have hg1 : glueCfg z₁ z₂ (x, 0) = z₂.2 ⟨(x, 0), he1⟩ * (z₁.2 ⟨(x, 0), he1⟩)⁻¹ := by
+      simp only [glueCfg, hnotpos1, he1, ↓reduceDIte, hs1, Bool.false_eq_true, ↓reduceIte]
+    have hg3 : glueCfg z₁ z₂ (NonabelianWilson.shift x ν, 0) =
+        z₂.2 ⟨(NonabelianWilson.shift x ν, 0), he3⟩ *
+        (z₁.2 ⟨(NonabelianWilson.shift x ν, 0), he3⟩)⁻¹ := by
+      simp only [glueCfg, hnotpos3, he3, ↓reduceDIte, hs3, Bool.false_eq_true, ↓reduceIte]
+    have hg2 : glueCfg z₁ z₂ (NonabelianWilson.shift x 0, ν) =
+        z₁.1 ⟨(NonabelianWilson.shift x 0, ν), he2⟩ := glueCfg_pos z₁ z₂ he2
+    have hg4 : glueCfg z₁ z₂ (x, ν) = z₂.1 ⟨(NonabelianWilson.shift x 0, ν), he2⟩ := by
+      simp only [glueCfg, hnotpos4, hnotcross4, ↓reduceDIte, hν, ↓reduceIte]
+      exact congrArg z₂.1 (Subtype.ext href4)
+    let u₁ := z₁.2 ⟨(x, 0), he1⟩
+    let v₁ := z₂.2 ⟨(x, 0), he1⟩
+    let u₃ := z₁.2 ⟨(NonabelianWilson.shift x ν, 0), he3⟩
+    let v₃ := z₂.2 ⟨(NonabelianWilson.shift x ν, 0), he3⟩
+    let U₀ := z₁.1 ⟨(NonabelianWilson.shift x 0, ν), he2⟩
+    let V₀ := z₂.1 ⟨(NonabelianWilson.shift x 0, ν), he2⟩
+    have hA1 : crossPlaqMat ⟨((0, ν), x), hq⟩ z₁ = u₁⁻¹ * U₀ * u₃ := by
+      simp only [crossPlaqMat, hM, ↓reduceDIte, u₁, u₃, U₀]
+    have hA2 : crossPlaqMat ⟨((0, ν), x), hq⟩ z₂ = v₁⁻¹ * V₀ * v₃ := by
+      simp only [crossPlaqMat, hM, ↓reduceDIte, v₁, v₃, V₀]
+    have hL : NonabelianWilson.plaq (suToLinks (glueCfg z₁ z₂)).1
+        (suToLinks (glueCfg z₁ z₂)).2 x 0 ν =
+        v₁.val.val *
+          ((u₁⁻¹).val.val * U₀.val.val * u₃.val.val * (v₃⁻¹).val.val * (V₀⁻¹).val.val) := by
+      simp only [NonabelianWilson.plaq, suToLinks, hg1, hg2, hg3, hg4,
+        _root_.mul_inv_rev, inv_inv, sun_mul_val, Matrix.mul_assoc, u₁, v₁, u₃, v₃, U₀, V₀]
+    have hconj2 : ((v₁⁻¹ * V₀ * v₃).val.val)ᴴ = (v₃⁻¹).val.val * (V₀⁻¹).val.val * v₁.val.val := by
+      simp only [sun_mul_val, Matrix.conjTranspose_mul, ← sun_inv_val_eq_conjTranspose,
+        inv_inv, Matrix.mul_assoc]
+    rw [hA1, hA2, hL, Matrix.trace_mul_comm v₁.val.val, hconj2]
+    simp only [sun_mul_val, Matrix.mul_assoc]
+
+/-- The negated crossing action on `glueCfg z₁ z₂` decomposes as a constant plus a separable
+positive-semidefinite kernel `∑ α, β * φ_α(z₁) * φ_α(z₂)`. -/
+private theorem neg_suActionCross_glueCfg {M N : ℕ} [NeZero (2 * M)]
+    (β : ℝ) (z₁ z₂ : HalfCfg M N) :
+    -(suActionCross β (glueCfg z₁ z₂)) =
+      -(β * ((crossPlaqFinset M).card : ℝ) * (Fintype.card (Fin N) : ℝ)) +
+      ∑ α : CrossPlaqIdx M × (Fin N × Fin N × Bool),
+        β * crossPlaqPhi α z₁ * crossPlaqPhi α z₂ := by
+  unfold suActionCross
+  have hsum :
+      (∑ p ∈ NonabelianWilson.planes, ∑ x : Fin 4 → ZMod (2 * M),
+        if isCrossPlaq M x p then suPlaqTerm (glueCfg z₁ z₂) x p else 0) =
+      ∑ q : CrossPlaqIdx M, suPlaqTerm (glueCfg z₁ z₂) q.val.2 q.val.1 := by
+    rw [← Finset.sum_product', ← Finset.sum_filter]
+    exact (Finset.sum_coe_sort (crossPlaqFinset M)
+      (fun px => suPlaqTerm (glueCfg z₁ z₂) px.2 px.1)).symm
+  rw [hsum]
+  have hsplit :
+      -(β * ∑ q : CrossPlaqIdx M, suPlaqTerm (glueCfg z₁ z₂) q.val.2 q.val.1) =
+      -(β * ((crossPlaqFinset M).card : ℝ) * (Fintype.card (Fin N) : ℝ)) +
+      ∑ q : CrossPlaqIdx M,
+        β * (NonabelianWilson.plaq (suToLinks (glueCfg z₁ z₂)).1
+          (suToLinks (glueCfg z₁ z₂)).2 q.val.2 q.val.1.1 q.val.1.2).trace.re := by
+    simp only [suPlaqTerm, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ,
+      Fintype.card_coe, nsmul_eq_mul, mul_sub, Finset.mul_sum]
+    ring
+  rw [hsplit]
+  congr 1
+  rw [Fintype.sum_prod_type]
+  refine Finset.sum_congr rfl fun q _ => ?_
+  rw [crossPlaq_trace_glueCfg q z₁ z₂, trace_mul_conjTranspose_re, Finset.mul_sum]
+  rw [Fintype.sum_prod_type]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [Finset.mul_sum, Fintype.sum_prod_type]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [Fintype.sum_bool]
+  simp only [crossPlaqPhi, ↓reduceIte, Bool.false_eq_true]
+  ring
+
+private noncomputable def halfObsWeight {M N : ℕ} [NeZero (2 * M)]
+    (β : ℝ) (F : SUCfg (2 * M) N → ℝ) (z : HalfCfg M N) : ℝ :=
+  F (glueCfg z z) * Real.exp (-(suActionPlus β (glueCfg z z)))
+
+private theorem continuous_halfObsWeight {M N : ℕ} [NeZero (2 * M)]
+    (β : ℝ) {F : SUCfg (2 * M) N → ℝ} (hF_cont : Continuous F) :
+    Continuous (halfObsWeight β F) := by
+  unfold halfObsWeight
+  have hdiag : Continuous (fun z : HalfCfg M N => glueCfg z z) := by
+    refine continuous_pi fun e => ?_
+    unfold glueCfg
+    split_ifs
+    · exact (continuous_apply _).comp continuous_fst
+    · exact ((continuous_apply _).comp continuous_snd).mul
+        (((continuous_apply _).comp continuous_snd).inv)
+    · exact ((continuous_apply _).comp continuous_snd).mul
+        (((continuous_apply _).comp continuous_snd).inv)
+    · exact ((continuous_apply _).comp continuous_fst).inv
+    · exact (continuous_apply _).comp continuous_fst
+  exact (hF_cont.comp hdiag).mul
+    (Real.continuous_exp.comp ((continuous_suActionPlus β).comp hdiag).neg)
+
+private theorem suExpect_integrand_glueCfg {M N : ℕ} [NeZero (2 * M)]
+    (β : ℝ) {F : SUCfg (2 * M) N → ℝ} (hF_pos : SupportedOnPos M F)
+    (z : HalfCfg M N × HalfCfg M N) :
+    F (glueCfg z.1 z.2) * F (suReflect (glueCfg z.1 z.2)) *
+      suBoltzmann (L := 2 * M) (N := N) β (glueCfg z.1 z.2) =
+    Real.exp (-(β * ((crossPlaqFinset M).card : ℝ) * (Fintype.card (Fin N) : ℝ))) *
+      (halfObsWeight β F z.1 * halfObsWeight β F z.2 *
+        Real.exp (∑ α : CrossPlaqIdx M × (Fin N × Fin N × Bool),
+          β * crossPlaqPhi α z.1 * crossPlaqPhi α z.2)) := by
+  rcases z with ⟨z₁, z₂⟩
+  have hF1 : F (glueCfg z₁ z₂) = F (glueCfg z₁ z₁) :=
+    hF_pos _ _ fun e he => by rw [glueCfg_pos z₁ z₂ he, glueCfg_pos z₁ z₁ he]
+  have hF2 : F (suReflect (glueCfg z₁ z₂)) = F (glueCfg z₂ z₂) :=
+    hF_pos _ _ fun e he => by rw [suReflect_glueCfg_pos z₁ z₂ he, glueCfg_pos z₂ z₂ he]
+  have hS1 : suActionPlus β (glueCfg z₁ z₂) = suActionPlus β (glueCfg z₁ z₁) :=
+    suActionPlus_supportedOnPos β _ _ fun e he => by
+      rw [glueCfg_pos z₁ z₂ he, glueCfg_pos z₁ z₁ he]
+  have hS2 : suActionPlus β (suReflect (glueCfg z₁ z₂)) = suActionPlus β (glueCfg z₂ z₂) :=
+    suActionPlus_supportedOnPos β _ _ fun e he => by
+      rw [suReflect_glueCfg_pos z₁ z₂ he, glueCfg_pos z₂ z₂ he]
+  rw [hF1, hF2, suBoltzmann, suAction_split β (glueCfg z₁ z₂), hS1, hS2]
+  rw [neg_add, neg_add, neg_suActionCross_glueCfg β z₁ z₂]
+  rw [Real.exp_add, Real.exp_add, Real.exp_add]
+  unfold halfObsWeight
+  generalize F (glueCfg z₁ z₁) = f1
+  generalize F (glueCfg z₂ z₂) = f2
+  generalize Real.exp (-suActionPlus β (glueCfg z₁ z₁)) = e1
+  generalize Real.exp (-suActionPlus β (glueCfg z₂ z₂)) = e2
+  generalize Real.exp (-(β * ((crossPlaqFinset M).card : ℝ) * (Fintype.card (Fin N) : ℝ))) = ec
+  generalize Real.exp (∑ α : CrossPlaqIdx M × (Fin N × Fin N × Bool),
+    β * crossPlaqPhi α z₁ * crossPlaqPhi α z₂) = ek
+  ring
+
+set_option maxHeartbeats 800000 in
+-- BorelSpace/CompactSpace/Fintype instance synthesis on HalfCfg M N × CrossPlaqIdx M
+/-- **4D `SU(N)` Wilson Osterwalder–Schrader reflection positivity** (`β ≥ 0`):
+for any continuous observable `F : SUCfg (2 * M) N → ℝ` supported on the positive time-half `E_+`,
+`⟨F · Θ F⟩_{2M, N, β} ≥ 0`. -/
+theorem suExpect_mul_reflect_nonneg {M N : ℕ} [NeZero (2 * M)]
+    {β : ℝ} (hβ : 0 ≤ β)
+    {F : SUCfg (2 * M) N → ℝ} (hF_cont : Continuous F) (hF_pos : SupportedOnPos M F) :
+    0 ≤ suExpect (L := 2 * M) (N := N) β (fun U => F U * F (suReflect U)) := by
+  unfold suExpect
+  refine mul_nonneg (inv_nonneg.mpr (le_of_lt (suPartition_pos (2 * M) N β))) ?_
+  have hΦ : Continuous (fun U : SUCfg (2 * M) N =>
+      F U * F (suReflect U) * suBoltzmann (L := 2 * M) (N := N) β U) :=
+    (hF_cont.mul (hF_cont.comp continuous_suReflect)).mul (suBoltzmann_continuous β)
+  rw [suHaarProd_integral_eq_halfHaar_prod _ hΦ]
+  rw [MeasureTheory.integral_congr_ae
+    (Filter.Eventually.of_forall (suExpect_integrand_glueCfg β hF_pos))]
+  rw [MeasureTheory.integral_const_mul]
+  refine mul_nonneg (le_of_lt (Real.exp_pos _)) ?_
+  have : BorelSpace ({e : Edge (2 * M) // isPosEdge M e} → SUN N) := Pi.borelSpace
+  have : BorelSpace ({e : Edge (2 * M) // isCrossEdge M e} → SUN N) := Pi.borelSpace
+  exact integral_prod_mul_exp_kernel_nonneg (halfHaar M N)
+    (halfObsWeight β F) (continuous_halfObsWeight β hF_cont)
+    (fun _ => β) (fun _ => hβ) crossPlaqPhi continuous_crossPlaqPhi
+
 end YangMills.DualBook
