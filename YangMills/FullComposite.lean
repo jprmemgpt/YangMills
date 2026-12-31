@@ -250,3 +250,9 @@ import YangMills.DualBook.SUReflectionPositivity
 import YangMills.DualBook.SUOSPreHilbert
 import YangMills.DualBook.SUTransferMatrix
 import YangMills.DualBook.SUOSHilbert
+import YangMills.DualBook.SUOSInfiniteCfg
+import YangMills.DualBook.SUOSInfiniteWrap
+import YangMills.DualBook.SUOSInfiniteMeasure
+import YangMills.DualBook.SUOSInfiniteInvariance
+import YangMills.DualBook.SUOSInfiniteHilbert
+import YangMills.DualBook.SUOSInfiniteTransfer
