@@ -269,18 +269,148 @@ theorem iv5_shift_corr_real {τ : ℤ} (hτ : 0 ≤ τ) {F : IOSCfg N → ℂ}
     simpa [Complex.conj_im] using congrArg Complex.im hz
   linarith
 
-/-! ## ITEM 3: contraction (carried correlation bound B36) -/
+/-! ## ITEM 3: contraction (B36 discharged via Glimm–Jaffe repeated squaring) -/
 
-variable (hcorr : ∀ (τ : ℤ), 0 ≤ τ → ∀ {F : IOSCfg N → ℂ},
-    F ∈ PosCylSpace N →
-    (iv4_inner ν F (iv5_T (2 * τ) F)).re ≤ (iv4_inner ν F F).re)
+include hshift hrefl hposlaw in
+/-- **Glimm–Jaffe repeated-squaring correlation bound (`B36` discharged):**
+for any `0 ≤ τ` and `F ∈ PosCylSpace N`, `re ⟨F, T(2τ)F⟩ ≤ re ⟨F, F⟩`. -/
+theorem iv5_hcorr {τ : ℤ} (hτ : 0 ≤ τ) {F : IOSCfg N → ℂ}
+    (hF : F ∈ PosCylSpace N) :
+    (iv4_inner ν F (iv5_T (2 * τ) F)).re ≤ (iv4_inner ν F F).re := by
+  let a0 : ℝ := (iv4_inner ν F F).re
+  let a : ℕ → ℝ := fun k => (iv4_inner ν F (iv5_T ((2 : ℤ) ^ (k + 1) * τ) F)).re
+  -- B37 positivity-domain preservation at every dyadic shift `2^k τ ≥ 0`
+  have hτk : ∀ k : ℕ, 0 ≤ (2 : ℤ) ^ k * τ := fun k =>
+    mul_nonneg (pow_nonneg (by norm_num) k) hτ
+  have hFk : ∀ k : ℕ, iv5_T ((2 : ℤ) ^ k * τ) F ∈ PosCylSpace N := fun k =>
+    iv5_posCyl_shift (hτk k) hF
+  -- Each `a k` is a squared OS norm by `iv5_inner_shift_self`
+  have ha_eq : ∀ k : ℕ,
+      a k = (iv4_inner ν (iv5_T ((2 : ℤ) ^ k * τ) F)
+        (iv5_T ((2 : ℤ) ^ k * τ) F)).re := by
+    intro k
+    have h2 : (2 : ℤ) ^ (k + 1) * τ = 2 * ((2 : ℤ) ^ k * τ) := by rw [pow_succ]; ring
+    dsimp only [a]
+    rw [h2, ← iv5_inner_shift_self (ν := ν) hshift ((2 : ℤ) ^ k * τ) hF]
+  have ha0_nn : 0 ≤ a0 := iv4_positivity (ν := ν) hposlaw hF
+  have ha_nn : ∀ k : ℕ, 0 ≤ a k := fun k => by
+    rw [ha_eq k]
+    exact iv4_positivity (ν := ν) hposlaw (hFk k)
+  -- Cauchy–Schwarz in `iv4_osCore` with both vectors explicitly in `PosCylSpace N` (B37)
+  have hcs : ∀ k : ℕ, a k ^ 2 ≤ a0 * a (k + 1) := by
+    intro k
+    let : NormedAddCommGroup (iv4_osQuotient ν) :=
+      (iv4_osCore (ν := ν) hrefl hposlaw).toNormedAddCommGroup
+    let : InnerProductSpace ℂ (iv4_osQuotient ν) :=
+      InnerProductSpace.ofCore (iv4_osCore (ν := ν) hrefl hposlaw).toCore
+    let q0 : iv4_osQuotient ν := Submodule.Quotient.mk ⟨F, hF⟩
+    let qk : iv4_osQuotient ν :=
+      Submodule.Quotient.mk ⟨iv5_T ((2 : ℤ) ^ (k + 1) * τ) F, hFk (k + 1)⟩
+    have hinner : (inner ℂ q0 qk).re = a k := rfl
+    have hle : a k ≤ ‖q0‖ * ‖qk‖ := by
+      calc a k = (inner ℂ q0 qk).re := hinner.symm
+        _ ≤ ‖inner ℂ q0 qk‖ := Complex.re_le_norm _
+        _ ≤ ‖q0‖ * ‖qk‖ := norm_inner_le_norm q0 qk
+    have hsq : a k ^ 2 ≤ (‖q0‖ * ‖qk‖) ^ 2 := pow_le_pow_left₀ (ha_nn k) hle 2
+    have hq0_sq : ‖q0‖ ^ 2 = a0 := Real.sq_sqrt ha0_nn
+    have hqk_sq : ‖qk‖ ^ 2 = a (k + 1) := by
+      have hre : (iv4_inner ν (iv5_T ((2 : ℤ) ^ (k + 1) * τ) F)
+          (iv5_T ((2 : ℤ) ^ (k + 1) * τ) F)).re = a (k + 1) := (ha_eq (k + 1)).symm
+      change (Real.sqrt (iv4_inner ν (iv5_T ((2 : ℤ) ^ (k + 1) * τ) F)
+        (iv5_T ((2 : ℤ) ^ (k + 1) * τ) F)).re) ^ 2 = a (k + 1)
+      rw [hre, Real.sq_sqrt (ha_nn (k + 1))]
+    calc a k ^ 2 ≤ (‖q0‖ * ‖qk‖) ^ 2 := hsq
+      _ = ‖q0‖ ^ 2 * ‖qk‖ ^ 2 := mul_pow ‖q0‖ ‖qk‖ 2
+      _ = a0 * a (k + 1) := by rw [hq0_sq, hqk_sq]
+  -- Repeated-squaring induction: `a 0 ^ (2^m) ≤ a0 ^ (2^m - 1) * a m`
+  have hind : ∀ m : ℕ, a 0 ^ (2 ^ m) ≤ a0 ^ (2 ^ m - 1) * a m := by
+    intro m
+    induction m with
+    | zero => simp
+    | succ m ih =>
+      have hpow : a 0 ^ (2 ^ (m + 1)) = (a 0 ^ (2 ^ m)) ^ 2 := by
+        rw [← pow_mul, pow_succ]
+      have hsq : (a 0 ^ (2 ^ m)) ^ 2 ≤ (a0 ^ (2 ^ m - 1) * a m) ^ 2 :=
+        pow_le_pow_left₀ (pow_nonneg (ha_nn 0) _) ih 2
+      have hstep : a0 ^ (2 * (2 ^ m - 1)) * a m ^ 2
+          ≤ a0 ^ (2 * (2 ^ m - 1)) * (a0 * a (m + 1)) :=
+        mul_le_mul_of_nonneg_left (hcs m) (pow_nonneg ha0_nn _)
+      have hexp : 2 * (2 ^ m - 1) + 1 = 2 ^ (m + 1) - 1 := by
+        have h1 : 1 ≤ 2 ^ m := Nat.one_le_two_pow
+        have h2 : 2 ^ (m + 1) = 2 * 2 ^ m := by rw [pow_succ]; ring
+        omega
+      calc a 0 ^ (2 ^ (m + 1))
+          = (a 0 ^ (2 ^ m)) ^ 2 := hpow
+        _ ≤ (a0 ^ (2 ^ m - 1) * a m) ^ 2 := hsq
+        _ = a0 ^ (2 * (2 ^ m - 1)) * a m ^ 2 := by
+            rw [mul_pow, ← pow_mul, mul_comm (2 ^ m - 1) 2]
+        _ ≤ a0 ^ (2 * (2 ^ m - 1)) * (a0 * a (m + 1)) := hstep
+        _ = (a0 ^ (2 * (2 ^ m - 1)) * a0) * a (m + 1) := by ring
+        _ = a0 ^ (2 ^ (m + 1) - 1) * a (m + 1) := by rw [← pow_succ, hexp]
+  -- Uniform bound from compactness of `IOSCfg N` and `ν` being a probability measure
+  have hcF : Continuous F := iv4_posCyl_cont hF
+  obtain ⟨C, hC⟩ := isCompact_univ.exists_bound_of_continuousOn hcF.continuousOn
+  let B : ℝ := max C 0
+  have hB_nn : 0 ≤ B := le_max_right C 0
+  have hFB : ∀ W : IOSCfg N, ‖F W‖ ≤ B := fun W => (hC W (Set.mem_univ W)).trans (le_max_left C 0)
+  have hub : ∀ k : ℕ, a k ≤ B * B := by
+    intro k
+    have hint := iv4_inner_integrable (ν := ν) hF (hFk (k + 1))
+    have hpt : ∀ W : IOSCfg N,
+        ‖starRingEnd ℂ (F W) * F (suIShift ((2 : ℤ) ^ (k + 1) * τ) (suIReflect W))‖ ≤ B * B := by
+      intro W
+      rw [norm_mul, Complex.norm_conj]
+      exact mul_le_mul (hFB W) (hFB _) (norm_nonneg _) hB_nn
+    calc a k
+        = (∫ W, starRingEnd ℂ (F W) *
+            F (suIShift ((2 : ℤ) ^ (k + 1) * τ) (suIReflect W))
+            ∂((ν : Measure (IOSCfg N)))).re := rfl
+      _ ≤ ‖∫ W, starRingEnd ℂ (F W) *
+            F (suIShift ((2 : ℤ) ^ (k + 1) * τ) (suIReflect W))
+            ∂((ν : Measure (IOSCfg N)))‖ := Complex.re_le_norm _
+      _ ≤ ∫ W, ‖starRingEnd ℂ (F W) *
+            F (suIShift ((2 : ℤ) ^ (k + 1) * τ) (suIReflect W))‖
+            ∂((ν : Measure (IOSCfg N))) := MeasureTheory.norm_integral_le_integral_norm _
+      _ ≤ ∫ _W, (B * B) ∂((ν : Measure (IOSCfg N))) :=
+            MeasureTheory.integral_mono hint.norm (MeasureTheory.integrable_const (B * B)) hpt
+      _ = B * B := by simp
+  -- Case split on `a0 = 0` vs `0 < a0` + `pow_unbounded_of_one_lt`
+  change a 0 ≤ a0
+  rcases eq_or_lt_of_le ha0_nn with ha0_zero | ha0_pos
+  · have h0 : a 0 ^ 2 ≤ 0 := by
+      have h := hcs 0
+      rw [← ha0_zero, zero_mul] at h
+      exact h
+    have h0' : a 0 = 0 := by nlinarith [ha_nn 0]
+    linarith
+  · by_contra hnot
+    have hgt : a0 < a 0 := lt_of_not_ge hnot
+    set r : ℝ := a 0 / a0
+    have hr : 1 < r := (one_lt_div ha0_pos).mpr hgt
+    obtain ⟨m, hm⟩ := pow_unbounded_of_one_lt (B * B / a0) hr
+    have hrm : r ^ m ≤ r ^ (2 ^ m) :=
+      pow_le_pow_right₀ (le_of_lt hr) (Nat.le_of_lt Nat.lt_two_pow_self)
+    have hbound : r ^ (2 ^ m) ≤ B * B / a0 := by
+      have h1 : a 0 ^ (2 ^ m) ≤ a0 ^ (2 ^ m - 1) * (B * B) :=
+        (hind m).trans (mul_le_mul_of_nonneg_left (hub m) (pow_nonneg ha0_nn _))
+      have hpow_pos : 0 < a0 ^ (2 ^ m) := pow_pos ha0_pos (2 ^ m)
+      have hpow_split : a0 ^ (2 ^ m) = a0 ^ (2 ^ m - 1) * a0 := by
+        rw [← pow_succ, Nat.sub_add_cancel Nat.one_le_two_pow]
+      have hpow_ne : a0 ^ (2 ^ m - 1) ≠ 0 := pow_ne_zero _ (ne_of_gt ha0_pos)
+      calc r ^ (2 ^ m)
+          = a 0 ^ (2 ^ m) / a0 ^ (2 ^ m) := div_pow (a 0) a0 (2 ^ m)
+        _ ≤ (a0 ^ (2 ^ m - 1) * (B * B)) / a0 ^ (2 ^ m) :=
+            div_le_div_of_nonneg_right h1 (le_of_lt hpow_pos)
+        _ = (a0 ^ (2 ^ m - 1) * (B * B)) / (a0 ^ (2 ^ m - 1) * a0) := by rw [hpow_split]
+        _ = B * B / a0 := mul_div_mul_left (B * B) a0 hpow_ne
+    linarith
 
-include hshift hcorr in
+include hshift hrefl hposlaw in
 theorem iv5_contraction {τ : ℤ} (hτ : 0 ≤ τ) {F : IOSCfg N → ℂ}
     (hF : F ∈ PosCylSpace N) :
     (iv4_inner ν (iv5_T τ F) (iv5_T τ F)).re ≤ (iv4_inner ν F F).re := by
   rw [iv5_inner_shift_self (ν := ν) hshift τ hF]
-  exact hcorr τ hτ hF
+  exact iv5_hcorr (ν := ν) hshift hrefl hposlaw hτ hF
 
 /-! ## ITEM 4: room-free quotient lift, Core contraction & L² isometry -/
 
@@ -336,20 +466,20 @@ theorem iv5_TQuot_adjoint {τ : ℤ} (hτ : 0 ≤ τ) (q r : iv4_osQuotient ν) 
   obtain ⟨y, rfl⟩ := Submodule.Quotient.mk_surjective _ r
   exact iv5_inner_shift (ν := ν) hshift τ x.2 y.2
 
-include hshift hrefl hposlaw hcorr in
+include hshift hrefl hposlaw in
 theorem iv5_TQuot_contraction {τ : ℤ} (hτ : 0 ≤ τ) (q : iv4_osQuotient ν) :
     (iv4_innerQuot hrefl (iv5_TQuot (ν := ν) hshift hrefl hposlaw τ hτ q)
         (iv5_TQuot (ν := ν) hshift hrefl hposlaw τ hτ q)).re
       ≤ (iv4_innerQuot hrefl q q).re := by
   obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective _ q
-  exact iv5_contraction (ν := ν) hshift hcorr hτ x.2
+  exact iv5_contraction (ν := ν) hshift hrefl hposlaw hτ x.2
 
-include hshift hrefl hposlaw hcorr in
+include hshift hrefl hposlaw in
 /-- ITEM 3 (norm form): `‖T(τ)q‖ ≤ ‖q‖` in the Core norm `√(re ⟨q, q⟩)`. -/
 theorem iv5_contraction_norm {τ : ℤ} (hτ : 0 ≤ τ) (q : iv4_osQuotient ν) :
     letI := (iv4_osCore (ν := ν) hrefl hposlaw).toNormedAddCommGroup
     ‖iv5_TQuot (ν := ν) hshift hrefl hposlaw τ hτ q‖ ≤ ‖q‖ :=
-  Real.sqrt_le_sqrt (iv5_TQuot_contraction (ν := ν) hshift hrefl hposlaw hcorr hτ q)
+  Real.sqrt_le_sqrt (iv5_TQuot_contraction (ν := ν) hshift hrefl hposlaw hτ q)
 
 include hshift in
 /-- ITEM 4 (L² isometry): `suIShift τ` preserves the `L²(ν)` integral of every continuous observable. -/
@@ -396,6 +526,16 @@ theorem iv5_wiring_pos (hβ : 0 ≤ β) (hφ : StrictMono φ)
     (hF : Continuous F) (hcyl : IsCylinderOn N s F) (hpos : PosTimeSupport s) :
     0 ≤ ∫ W, F W * F (suIReflect W) ∂((ν : Measure (IOSCfg N))) :=
   iv4_wiring_pos hβ hφ hconv hF hcyl hpos
+
+theorem iv5_wiring_hcorr (hβ : 0 ≤ β) (hφ : StrictMono φ)
+    (hconv : Tendsto (fun k => iv2_nuM_seq N β (φ k)) atTop (𝓝 ν))
+    {τ : ℤ} (hτ : 0 ≤ τ) {F : IOSCfg N → ℂ} (hF : F ∈ PosCylSpace N) :
+    (iv4_inner ν F (iv5_T (2 * τ) F)).re ≤ (iv4_inner ν F F).re :=
+  iv5_hcorr (ν := ν)
+    (iv5_wiring_shift hφ hconv)
+    (iv5_wiring_reflect hφ hconv)
+    (iv5_wiring_pos hβ hφ hconv)
+    hτ hF
 
 end Wiring
 
