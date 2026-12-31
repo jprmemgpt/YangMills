@@ -1,56 +1,169 @@
 {
+  "evidence_class": "live_cell_data_multiseed_pilot",
+  "finite_size_card": "4^4 pilot (n=0..2 fine, n=3..4 marginal); n>=5 requires 6^4-8^4+",
+  "trend_gate": "gated_until_std_smaller_than_step",
   "SU2": {
     "rungs": [
       {
-        "W_L": "0.6287188873",
-        "jacobian_rho": "0.7683713442",
-        "half_gap": "0.2320355211",
-        "pert_norm": "0.0090210306",
-        "mc_sweeps": 80,
-        "lattice_L": 4,
         "n": 0,
-        "beta_n": "2.3000000000"
+        "beta_n": "2.3000000000",
+        "n_seeds": 8,
+        "W_L": "0.6182899024",
+        "W_L_std": "0.0088407313",
+        "half_gap": "0.2404435613",
+        "half_gap_std": "0.0071398466",
+        "pert_norm": "0.0119833804",
+        "pert_norm_std": "0.0050995912",
+        "jacobian_rho": "0.8217257010",
+        "jacobian_rho_std": "0.0853037034",
+        "cushion_ratio": "20.06"
       },
       {
-        "W_L": "0.6397350836",
-        "jacobian_rho": "0.7617087007",
-        "half_gap": "0.2233505601",
-        "pert_norm": "0.0086950391",
-        "mc_sweeps": 80,
-        "lattice_L": 4,
         "n": 1,
-        "beta_n": "2.3643779517"
+        "beta_n": "2.3643779517",
+        "n_seeds": 8,
+        "W_L": "0.6282263901",
+        "W_L_std": "0.0045490587",
+        "half_gap": "0.2324388366",
+        "half_gap_std": "0.0036264369",
+        "pert_norm": "0.0102608152",
+        "pert_norm_std": "0.0032252350",
+        "jacobian_rho": "0.8018823226",
+        "jacobian_rho_std": "0.0927821774",
+        "cushion_ratio": "22.65"
       },
       {
-        "W_L": "0.6345595694",
-        "jacobian_rho": "0.8478616497",
-        "half_gap": "0.2274120561",
-        "pert_norm": "0.0088684599",
-        "mc_sweeps": 80,
-        "lattice_L": 4,
         "n": 2,
-        "beta_n": "2.4287559034"
+        "beta_n": "2.4287559034",
+        "n_seeds": 8,
+        "W_L": "0.6451822890",
+        "W_L_std": "0.0076743882",
+        "half_gap": "0.2191419838",
+        "half_gap_std": "0.0059245845",
+        "pert_norm": "0.0093355681",
+        "pert_norm_std": "0.0019187843",
+        "jacobian_rho": "0.7835198265",
+        "jacobian_rho_std": "0.0690431662",
+        "cushion_ratio": "23.47"
       },
       {
-        "W_L": "0.6608787723",
-        "jacobian_rho": "0.8134990410",
-        "half_gap": "0.2070924282",
-        "pert_norm": "0.0106878468",
-        "mc_sweeps": 80,
-        "lattice_L": 4,
         "n": 3,
-        "beta_n": "2.4931338551"
+        "beta_n": "2.4931338551",
+        "n_seeds": 8,
+        "W_L": "0.6562900077",
+        "W_L_std": "0.0053766442",
+        "half_gap": "0.2105909261",
+        "half_gap_std": "0.0040947857",
+        "pert_norm": "0.0099820725",
+        "pert_norm_std": "0.0011659186",
+        "jacobian_rho": "0.8304032983",
+        "jacobian_rho_std": "0.0461998217",
+        "cushion_ratio": "21.10"
       },
       {
-        "W_L": "0.6774379823",
-        "jacobian_rho": "0.8354068946",
-        "half_gap": "0.1947186348",
-        "pert_norm": "0.0104550985",
-        "mc_sweeps": 80,
-        "lattice_L": 4,
         "n": 4,
-        "beta_n": "2.5575118068"
+        "beta_n": "2.5575118068",
+        "n_seeds": 8,
+        "W_L": "0.6680776919",
+        "W_L_std": "0.0064240852",
+        "half_gap": "0.2016957781",
+        "half_gap_std": "0.0048343348",
+        "pert_norm": "0.0091964458",
+        "pert_norm_std": "0.0015358581",
+        "jacobian_rho": "0.7847922262",
+        "jacobian_rho_std": "0.0625715740",
+        "cushion_ratio": "21.93"
       }
-    ]
+    ],
+    "sweep_convergence_check": {
+      "n": 0,
+      "W_L_80": "0.63013524",
+      "W_L_160": "0.62365925",
+      "delta_W_L": "0.00647598",
+      "rho_80": "0.826573",
+      "rho_160": "0.846655"
+    }
+  },
+  "SU3": {
+    "rungs": [
+      {
+        "n": 0,
+        "beta_n": "6.0000000000",
+        "n_seeds": 8,
+        "W_L": "0.6834598835",
+        "W_L_std": "0.0043659383",
+        "half_gap": "0.1903026122",
+        "half_gap_std": "0.0032012658",
+        "pert_norm": "0.0252307233",
+        "pert_norm_std": "0.0020230784",
+        "jacobian_rho": "0.9557534945",
+        "jacobian_rho_std": "0.0038426311",
+        "cushion_ratio": "7.54"
+      },
+      {
+        "n": 1,
+        "beta_n": "6.0965669276",
+        "n_seeds": 8,
+        "W_L": "0.6852092813",
+        "W_L_std": "0.0034368725",
+        "half_gap": "0.1890210042",
+        "half_gap_std": "0.0025137684",
+        "pert_norm": "0.0244791184",
+        "pert_norm_std": "0.0026171354",
+        "jacobian_rho": "0.9554339426",
+        "jacobian_rho_std": "0.0074661231",
+        "cushion_ratio": "7.72"
+      },
+      {
+        "n": 2,
+        "beta_n": "6.1931338551",
+        "n_seeds": 8,
+        "W_L": "0.6918294856",
+        "W_L_std": "0.0037740410",
+        "half_gap": "0.1842143677",
+        "half_gap_std": "0.0027203570",
+        "pert_norm": "0.0252699681",
+        "pert_norm_std": "0.0031765586",
+        "jacobian_rho": "0.9610710678",
+        "jacobian_rho_std": "0.0052384447",
+        "cushion_ratio": "7.29"
+      },
+      {
+        "n": 3,
+        "beta_n": "6.2897007827",
+        "n_seeds": 8,
+        "W_L": "0.6975156851",
+        "W_L_std": "0.0035950459",
+        "half_gap": "0.1801209537",
+        "half_gap_std": "0.0025782718",
+        "pert_norm": "0.0233246443",
+        "pert_norm_std": "0.0033626095",
+        "jacobian_rho": "0.9549138460",
+        "jacobian_rho_std": "0.0071949784",
+        "cushion_ratio": "7.72"
+      },
+      {
+        "n": 4,
+        "beta_n": "6.3862677102",
+        "n_seeds": 8,
+        "W_L": "0.7011003480",
+        "W_L_std": "0.0033785786",
+        "half_gap": "0.1775572006",
+        "half_gap_std": "0.0024075052",
+        "pert_norm": "0.0227775759",
+        "pert_norm_std": "0.0014045441",
+        "jacobian_rho": "0.9552836494",
+        "jacobian_rho_std": "0.0055250049",
+        "cushion_ratio": "7.80"
+      }
+    ],
+    "sweep_convergence_check": {
+      "n": 0,
+      "W_L_80": "0.67994428",
+      "W_L_160": "0.65361294",
+      "delta_W_L": "0.02633133",
+      "rho_80": "0.946170",
+      "rho_160": "0.974021"
+    }
   }
 }
