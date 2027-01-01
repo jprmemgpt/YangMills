@@ -85,5 +85,32 @@
     "gate_delta": "0.00114626",
     "gate_sigma": "0.848",
     "gate_pass": true
+  },
+  "SU2_optionA_600": {
+    "beta_n": "2.6218897585",
+    "n_seeds": 8,
+    "discard": 300,
+    "win": 600,
+    "max_lag": 200,
+    "elapsed_min": 3.93,
+    "W_L": "0.6739692849",
+    "W_L_std": "0.0004966044",
+    "W_L_seed_std_dof": 7,
+    "bSEM_per_seed_mean": "0.00053546",
+    "bSEM_pooled_est": "0.00018931",
+    "bSEM_block": 100,
+    "bSEM_nb_per_seed": 12,
+    "bSEM_dof_per_seed": 11,
+    "half_gap_std": "0.0003684958",
+    "pert_norm_std": "0.0003037798",
+    "m_lat": "0.1930026326",
+    "m_lat_std": "0.0004775682",
+    "m_phys": "6.1760842443",
+    "rho": "0.852593",
+    "rho_std": "0.020914",
+    "tau_eq_mean": "10.18",
+    "gate_delta": "0.00028732",
+    "gate_sigma": "0.579",
+    "gate_pass": true
   }
 }
