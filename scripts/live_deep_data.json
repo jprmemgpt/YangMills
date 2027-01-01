@@ -1,0 +1,50 @@
+{
+  "lattice": "6^4",
+  "n": 5,
+  "n_seeds": 4,
+  "therm": 200,
+  "sweeps": 400,
+  "cost_probe": {
+    "su2_s_per_sweep": 0.076,
+    "su3_s_per_sweep": 0.5796,
+    "est_minutes_4w": 10.93
+  },
+  "SU2": {
+    "beta_n": "2.6218897585",
+    "W_L": "0.6743899104",
+    "W_L_std": "0.0009031197",
+    "half_gap": "0.1969737531",
+    "half_gap_std": "0.0006699320",
+    "pert_norm": "0.0044854971",
+    "pert_norm_std": "0.0003541978",
+    "m_lat": "0.1924882560",
+    "m_phys": "6.1596241919",
+    "jacobian_rho": "0.8499884174",
+    "jacobian_rho_std": "0.0323986459",
+    "tau_int_ruling": "7.63",
+    "cushion_ratio": "43.91",
+    "gate_delta": "0.00001917",
+    "gate_sigma": "0.021",
+    "gate_pass": true,
+    "rec_30_tau_int": 229
+  },
+  "SU3": {
+    "beta_n": "6.4828346378",
+    "W_L": "0.6419859097",
+    "W_L_std": "0.0021827520",
+    "half_gap": "0.2215966312",
+    "half_gap_std": "0.0017013076",
+    "pert_norm": "0.0047645599",
+    "pert_norm_std": "0.0006328549",
+    "m_lat": "0.2168320714",
+    "m_phys": "6.9386262835",
+    "jacobian_rho": "0.9728093680",
+    "jacobian_rho_std": "0.0045547589",
+    "tau_int_ruling": "32.87",
+    "cushion_ratio": "46.51",
+    "gate_delta": "0.00291655",
+    "gate_sigma": "1.336",
+    "gate_pass": false,
+    "rec_30_tau_int": 986
+  }
+}
