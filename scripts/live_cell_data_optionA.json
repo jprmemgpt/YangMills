@@ -23,7 +23,10 @@
         "max_lag": 120,
         "gate_delta": "0.00056024",
         "gate_sigma": "0.115",
-        "gate_pass": true
+        "gate_pass": true,
+        "half_gap_std": null,
+        "pert_norm_std": null,
+        "m_lat_std_note": "W_L_std proxy until 4^4 raw hg/pn components are re-emitted"
       },
       {
         "n": 1,
@@ -45,7 +48,10 @@
         "max_lag": 120,
         "gate_delta": "0.00095118",
         "gate_sigma": "0.348",
-        "gate_pass": true
+        "gate_pass": true,
+        "half_gap_std": null,
+        "pert_norm_std": null,
+        "m_lat_std_note": "W_L_std proxy until 4^4 raw hg/pn components are re-emitted"
       },
       {
         "n": 2,
@@ -67,7 +73,10 @@
         "max_lag": 120,
         "gate_delta": "0.00269761",
         "gate_sigma": "1.193",
-        "gate_pass": false
+        "gate_pass": false,
+        "half_gap_std": null,
+        "pert_norm_std": null,
+        "m_lat_std_note": "W_L_std proxy until 4^4 raw hg/pn components are re-emitted"
       },
       {
         "n": 3,
@@ -89,7 +98,10 @@
         "max_lag": 120,
         "gate_delta": "0.00147354",
         "gate_sigma": "0.690",
-        "gate_pass": true
+        "gate_pass": true,
+        "half_gap_std": null,
+        "pert_norm_std": null,
+        "m_lat_std_note": "W_L_std proxy until 4^4 raw hg/pn components are re-emitted"
       },
       {
         "n": 4,
@@ -111,7 +123,10 @@
         "max_lag": 120,
         "gate_delta": "0.00138724",
         "gate_sigma": "0.598",
-        "gate_pass": true
+        "gate_pass": true,
+        "half_gap_std": null,
+        "pert_norm_std": null,
+        "m_lat_std_note": "W_L_std proxy until 4^4 raw hg/pn components are re-emitted"
       }
     ],
     "SU3": [
@@ -135,7 +150,10 @@
         "max_lag": 300,
         "gate_delta": "0.00445553",
         "gate_sigma": "1.562",
-        "gate_pass": false
+        "gate_pass": false,
+        "half_gap_std": null,
+        "pert_norm_std": null,
+        "m_lat_std_note": "W_L_std proxy until 4^4 raw hg/pn components are re-emitted"
       },
       {
         "n": 1,
@@ -157,7 +175,10 @@
         "max_lag": 300,
         "gate_delta": "0.00075662",
         "gate_sigma": "0.320",
-        "gate_pass": true
+        "gate_pass": true,
+        "half_gap_std": null,
+        "pert_norm_std": null,
+        "m_lat_std_note": "W_L_std proxy until 4^4 raw hg/pn components are re-emitted"
       },
       {
         "n": 2,
@@ -179,7 +200,10 @@
         "max_lag": 300,
         "gate_delta": "0.00154557",
         "gate_sigma": "0.574",
-        "gate_pass": true
+        "gate_pass": true,
+        "half_gap_std": null,
+        "pert_norm_std": null,
+        "m_lat_std_note": "W_L_std proxy until 4^4 raw hg/pn components are re-emitted"
       },
       {
         "n": 3,
@@ -201,7 +225,10 @@
         "max_lag": 300,
         "gate_delta": "0.00068225",
         "gate_sigma": "0.502",
-        "gate_pass": true
+        "gate_pass": true,
+        "half_gap_std": null,
+        "pert_norm_std": null,
+        "m_lat_std_note": "W_L_std proxy until 4^4 raw hg/pn components are re-emitted"
       },
       {
         "n": 4,
@@ -223,7 +250,10 @@
         "max_lag": 300,
         "gate_delta": "0.00090007",
         "gate_sigma": "0.274",
-        "gate_pass": true
+        "gate_pass": true,
+        "half_gap_std": null,
+        "pert_norm_std": null,
+        "m_lat_std_note": "W_L_std proxy until 4^4 raw hg/pn components are re-emitted"
       }
     ]
   },
